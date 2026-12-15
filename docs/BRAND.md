@@ -18,7 +18,4 @@ single-color output. PNGs are transparent except the app icon, which has a
 dark backing. SVG files are editable vector originals. The wordmark uses a
 system font; it is not outlined. The light accent is a contrast adaptation.
 
-Infrastructure names are intentionally unchanged by the rebranding: local
-folder `C:\CG_PROJECT\paperforge`, GitHub repository
-`https://github.com/cgupta21/paperforge`, Cloudflare Pages project
-`paperforge-2em`, and website `https://paperforge-2em.pages.dev/`.
+Infrastructure is migrated to REVIX: local folder `C:\CG_PROJECT\REVIX`, GitHub repository `https://github.com/cgupta21/revix`, Cloudflare Pages project `revix-app`, and website `https://revix-app.pages.dev/`.

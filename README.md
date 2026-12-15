@@ -68,4 +68,4 @@ npm run preview
 
 For Cloudflare Pages, choose no framework preset, `npm run build` as the build command, and `dist` as the output directory.
 
-Infrastructure is unchanged by the REVIX rebranding: local folder `C:\CG_PROJECT\paperforge`, GitHub repository `https://github.com/cgupta21/paperforge`, Cloudflare Pages project `paperforge-2em`, and website `https://paperforge-2em.pages.dev/`.
+Infrastructure is migrated to REVIX: local folder `C:\CG_PROJECT\REVIX`, GitHub repository `https://github.com/cgupta21/revix`, Cloudflare Pages project `revix-app`, and website `https://revix-app.pages.dev/`.

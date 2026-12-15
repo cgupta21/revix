@@ -65,7 +65,7 @@ names, source identifiers, and package metadata were migrated.
 - Animation labels updated: `PF / SYSTEM 03` → `RX / SYSTEM 03` in `index.html` and `PF-03 · DEMO` → `RX-03 · DEMO` in `src/animation.js`.
 - Homepage `01 / TOOLKIT` descriptions updated in `index.html` to reflect completed PDF editing features through Phase 04B (`Edit, organize, annotate, sign and export files locally in your browser.` and `Organize, edit, annotate, crop, watermark, sign and fill PDFs locally.`).
 - Targeted browser verification: Passed.
-- Live Cloudflare Pages HTTP asset checks (`https://paperforge-2em.pages.dev/`): Passed (`200` for `/`, deployed JS/CSS bundles, `pdfjs/pdf.worker.min.mjs`, `pdfjs/standard_fonts/FoxitSans.pfb`, `pdfjs/cmaps/78-EUC-H.bcmap`, and `pdfjs/wasm/openjpeg.wasm`).
+- Live Cloudflare Pages HTTP asset checks (`https://revix-app.pages.dev/`): Passed (`200` for `/`, deployed JS/CSS bundles, `pdfjs/pdf.worker.min.mjs`, `pdfjs/standard_fonts/LiberationSans-Regular.ttf`, `pdfjs/cmaps/78-EUC-H.bcmap`, and `pdfjs/wasm/openjpeg.wasm`).
 
 ## Preserved functionality and infrastructure
 
@@ -74,12 +74,12 @@ retains 10/16 completed milestones, with Phase 05 — Image Editing Engine
 as the next milestone. Previous phase reports (`PHASE-02A-REPORT.md`
 through `PHASE-04B-REPORT.md`) are preserved unchanged.
 
-Infrastructure is unchanged:
+Infrastructure is migrated to REVIX (`.nvmrc` pinned to `22.23.4` to match the Cloudflare Pages build environment):
 
-- Local folder: `C:\CG_PROJECT\paperforge`
-- GitHub repository: `https://github.com/cgupta21/paperforge`
-- Cloudflare Pages project: `paperforge-2em`
-- Website: `https://paperforge-2em.pages.dev/`
+- Local folder: `C:\CG_PROJECT\REVIX`
+- GitHub repository: `https://github.com/cgupta21/revix`
+- Cloudflare Pages project: `revix-app`
+- Website: `https://revix-app.pages.dev/`
 
 ## Intentional historical references
 
@@ -87,5 +87,4 @@ PAPERFORGE references intentionally retained in previous phase reports
 (`PHASE-02A-REPORT.md` through `PHASE-04B-REPORT.md`) document the product
 name at the time those phases were completed and verified. New materials
 also note “formerly PAPERFORGE” (for example, `README.md`, `BRAND.md`, and
-`DEVELOPMENT-ROADMAP.md`) to record the migration. The preserved
-infrastructure names above likewise retain `paperforge`.
+`DEVELOPMENT-ROADMAP.md`) to record the migration.
