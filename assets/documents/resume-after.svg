@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 232">
+  <rect x="0" y="0" width="170" height="232" fill="#eeeff0" />
+  <rect x="0" y="0" width="60" height="232" fill="#2B2D21" />
+  <circle cx="30" cy="29" r="17" fill="#92958e" stroke="#FFC93C" />
+  <circle cx="30" cy="25" r="5" fill="#d9dadc" />
+  <path d="M20 40Q20 30 30 30Q40 30 40 40Z" fill="#d9dadc" />
+  <text x="9" y="65" fill="#FFC93C" font-size="7" font-weight="700" font-family="Arial, sans-serif">CONTACT</text>
+  <rect x="9" y="73" width="42" height="2" fill="#b0b2ae" />
+  <rect x="9" y="80" width="34" height="2" fill="#b0b2ae" />
+  <rect x="9" y="87" width="26" height="2" fill="#b0b2ae" />
+  <text x="9" y="105" fill="#FFC93C" font-size="7" font-weight="700" font-family="Arial, sans-serif">SKILLS</text>
+  <rect x="9" y="113" width="42" height="2" fill="#b0b2ae" />
+  <rect x="9" y="120" width="34" height="2" fill="#b0b2ae" />
+  <rect x="9" y="127" width="26" height="2" fill="#b0b2ae" />
+  <text x="9" y="171" fill="#FFC93C" font-size="7" font-weight="700" font-family="Arial, sans-serif">LANGUAGES</text>
+  <rect x="9" y="179" width="42" height="2" fill="#b0b2ae" />
+  <rect x="9" y="186" width="34" height="2" fill="#b0b2ae" />
+  <rect x="9" y="193" width="26" height="2" fill="#b0b2ae" />
+  <text x="70" y="22" fill="#2B2D21" font-size="11" font-weight="700" font-family="Arial, sans-serif">ALEX MORGAN</text>
+  <text x="70" y="33" fill="#2B2D21" font-size="6" font-weight="400" font-family="Arial, sans-serif">PRODUCT DESIGNER</text>
+  <rect x="70" y="41" width="90" height="2" fill="#FFC93C" />
+  <text x="70" y="58" fill="#2B2D21" font-size="7" font-weight="700" font-family="Arial, sans-serif">PROFILE</text>
+  <rect x="70" y="66" width="89" height="2" fill="#93968e" />
+  <rect x="70" y="73" width="81" height="2" fill="#93968e" />
+  <rect x="70" y="80" width="73" height="2" fill="#93968e" />
+  <text x="70" y="95" fill="#2B2D21" font-size="7" font-weight="700" font-family="Arial, sans-serif">EXPERIENCE</text>
+  <rect x="70" y="103" width="89" height="2" fill="#93968e" />
+  <rect x="70" y="110" width="81" height="2" fill="#93968e" />
+  <rect x="70" y="117" width="73" height="2" fill="#93968e" />
+  <rect x="70" y="124" width="89" height="2" fill="#93968e" />
+  <text x="70" y="167" fill="#2B2D21" font-size="7" font-weight="700" font-family="Arial, sans-serif">EDUCATION</text>
+  <rect x="70" y="175" width="89" height="2" fill="#93968e" />
+  <rect x="70" y="182" width="81" height="2" fill="#93968e" />
+  <rect x="70" y="189" width="73" height="2" fill="#93968e" />
+</svg>

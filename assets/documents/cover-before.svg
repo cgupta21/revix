@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 232">
+  <rect x="0" y="0" width="170" height="232" fill="#73766f" />
+  <text x="12" y="15" fill="#d9dadc" font-size="7" font-weight="400" font-family="Arial, sans-serif">DESIGN JOURNAL</text>
+  <text x="12" y="42" fill="#9b9e96" font-size="26" font-weight="700" font-family="Arial, sans-serif">FORM</text>
+  <text x="12" y="64" fill="#d9dadc" font-size="21" font-weight="700" font-family="Arial, sans-serif">+ FUNCTION</text>
+  <path d="M0 95L95 68L170 123L75 150Z" fill="#9b9e96" />
+  <path d="M0 95L75 150V206L0 151Z" fill="#b8babc" />
+  <path d="M75 150L170 123V179L75 206Z" fill="#676a61" />
+  <path d="M25 88L120 61L152 85L57 113Z" fill="#d9dadc" />
+  <path d="M25 88L57 113V137L25 112Z" fill="#777a70" />
+  <path d="M57 113L152 85V109L57 137Z" fill="#c2c4c4" />
+  <rect x="12" y="216" width="65" height="4" fill="#d9dadc" />
+  <text x="125" y="222" fill="#9b9e96" font-size="7" font-weight="400" font-family="Arial, sans-serif">VOL. 04</text>
+</svg>

@@ -1,0 +1,129 @@
+import { cp, mkdir, readFile, stat } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const rootDir = fileURLToPath(new URL('.', import.meta.url));
+
+const MIME_TYPES = {
+  '.bcmap': 'application/octet-stream',
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.icc': 'application/octet-stream',
+  '.ico': 'image/x-icon',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.pfb': 'application/octet-stream',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ttf': 'font/ttf',
+  '.wasm': 'application/wasm',
+  '.webmanifest': 'application/manifest+json',
+};
+
+const PDFJS_ASSET_DIRS = ['cmaps', 'standard_fonts', 'wasm', 'iccs'];
+
+function resolveStaticTarget(urlPathname) {
+  const cleanPath = decodeURIComponent(urlPathname.split('?')[0]);
+  if (cleanPath === '/manifest.webmanifest') {
+    return resolve(rootDir, 'manifest.webmanifest');
+  }
+  if (cleanPath.startsWith('/assets/')) {
+    const target = resolve(rootDir, `.${cleanPath}`);
+    if (target.startsWith(resolve(rootDir, 'assets') + sep)) {
+      return target;
+    }
+  }
+  if (cleanPath === '/pdfjs/pdf.worker.min.mjs') {
+    return resolve(rootDir, 'node_modules/pdfjs-dist/build/pdf.worker.min.mjs');
+  }
+  if (cleanPath.startsWith('/pdfjs/')) {
+    const relative = cleanPath.slice('/pdfjs/'.length);
+    const pdfjsRoot = resolve(rootDir, 'node_modules/pdfjs-dist');
+    const target = resolve(pdfjsRoot, relative);
+    if (target.startsWith(pdfjsRoot + sep)) {
+      return target;
+    }
+  }
+  return null;
+}
+
+function attachStaticMiddleware(middlewares) {
+  middlewares.use(async (req, res, next) => {
+    try {
+      const target = req.url ? resolveStaticTarget(req.url) : null;
+      if (!target) {
+        next();
+        return;
+      }
+      const info = await stat(target);
+      if (!info.isFile()) {
+        next();
+        return;
+      }
+      const body = await readFile(target);
+      res.statusCode = 200;
+      res.setHeader(
+        'Content-Type',
+        MIME_TYPES[extname(target)] || 'application/octet-stream',
+      );
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.end(body);
+    } catch {
+      next();
+    }
+  });
+}
+
+function paperforgeStaticAssets() {
+  let outDir = resolve(rootDir, 'dist');
+  return {
+    name: 'paperforge-static-assets',
+    configResolved(config) {
+      outDir = resolve(rootDir, config.build.outDir);
+    },
+    configureServer(server) {
+      attachStaticMiddleware(server.middlewares);
+    },
+    configurePreviewServer(server) {
+      attachStaticMiddleware(server.middlewares);
+    },
+    async closeBundle() {
+      await mkdir(outDir, { recursive: true });
+      await cp(resolve(rootDir, 'assets'), resolve(outDir, 'assets'), {
+        recursive: true,
+      });
+      await cp(
+        resolve(rootDir, 'manifest.webmanifest'),
+        resolve(outDir, 'manifest.webmanifest'),
+      );
+      const pdfjsDest = resolve(outDir, 'pdfjs');
+      await mkdir(pdfjsDest, { recursive: true });
+      await cp(
+        resolve(rootDir, 'node_modules/pdfjs-dist/build/pdf.worker.min.mjs'),
+        resolve(pdfjsDest, 'pdf.worker.min.mjs'),
+      );
+      for (const dir of PDFJS_ASSET_DIRS) {
+        await cp(
+          resolve(rootDir, 'node_modules/pdfjs-dist', dir),
+          resolve(pdfjsDest, dir),
+          { recursive: true },
+        );
+      }
+    },
+  };
+}
+
+export default defineConfig({
+  base: './',
+  plugins: [paperforgeStaticAssets()],
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    target: 'es2022',
+  },
+  worker: {
+    format: 'es',
+  },
+});

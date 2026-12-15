@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 232">
+  <rect x="0" y="0" width="170" height="232" fill="#d9dadc" />
+  <rect x="0" y="0" width="170" height="44" fill="#73766f" />
+  <text x="14" y="19" fill="#9b9e96" font-size="10" font-weight="700" font-family="Arial, sans-serif">ANNUAL REPORT</text>
+  <text x="14" y="32" fill="#d9dadc" font-size="6" font-weight="400" font-family="Arial, sans-serif">PERFORMANCE ANALYSIS</text>
+  <rect x="14" y="55" width="67" height="31" fill="#c9cbca" />
+  <text x="19" y="65" fill="#2B2D21" font-size="6" font-weight="400" font-family="Arial, sans-serif">REVENUE</text>
+  <text x="19" y="79" fill="#73766f" font-size="13" font-weight="700" font-family="Arial, sans-serif">+24.8%</text>
+  <rect x="89" y="55" width="67" height="31" fill="#c9cbca" />
+  <text x="94" y="65" fill="#2B2D21" font-size="6" font-weight="400" font-family="Arial, sans-serif">GROWTH</text>
+  <text x="94" y="79" fill="#73766f" font-size="13" font-weight="700" font-family="Arial, sans-serif">+18.2%</text>
+  <rect x="14" y="97" width="142" height="79" fill="#dfe0e1" />
+  <rect x="26" y="145" width="14" height="19" fill="#73766f" />
+  <rect x="46" y="134" width="14" height="30" fill="#73766f" />
+  <rect x="66" y="127" width="14" height="37" fill="#73766f" />
+  <rect x="86" y="119" width="14" height="45" fill="#73766f" />
+  <rect x="106" y="108" width="14" height="56" fill="#73766f" />
+  <rect x="126" y="102" width="14" height="62" fill="#9b9e96" />
+  <rect x="14" y="191" width="142" height="2" fill="#93968e" />
+  <rect x="14" y="199" width="134" height="2" fill="#93968e" />
+  <rect x="14" y="207" width="126" height="2" fill="#93968e" />
+  <text x="146" y="224" fill="#2B2D21" font-size="6" font-weight="400" font-family="Arial, sans-serif">01</text>
+</svg>

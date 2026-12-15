@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 232">
+  <rect x="0" y="0" width="170" height="232" fill="#d9dadc" />
+  <rect x="0" y="0" width="170" height="7" fill="#9b9e96" />
+  <text x="14" y="29" fill="#73766f" font-size="18" font-weight="700" font-family="Arial, sans-serif">INVOICE</text>
+  <text x="108" y="42" fill="#2B2D21" font-size="7" font-weight="400" font-family="Arial, sans-serif">INV-0024</text>
+  <rect x="14" y="52" width="50" height="2" fill="#93968e" />
+  <rect x="14" y="60" width="42" height="2" fill="#93968e" />
+  <rect x="100" y="52" width="55" height="2" fill="#93968e" />
+  <rect x="100" y="60" width="47" height="2" fill="#93968e" />
+  <rect x="14" y="80" width="142" height="15" fill="#73766f" />
+  <text x="19" y="90" fill="#f0f0f0" font-size="6" font-weight="400" font-family="Arial, sans-serif">DESCRIPTION       QTY     AMOUNT</text>
+  <text x="19" y="108" fill="#2B2D21" font-size="7" font-weight="400" font-family="Arial, sans-serif">Design service</text>
+  <text x="118" y="108" fill="#2B2D21" font-size="7" font-weight="400" font-family="Arial, sans-serif">250.00</text>
+  <rect x="14" y="114" width="142" height="1" fill="#bfc1bf" />
+  <text x="19" y="126" fill="#2B2D21" font-size="7" font-weight="400" font-family="Arial, sans-serif">Consultation</text>
+  <text x="118" y="126" fill="#2B2D21" font-size="7" font-weight="400" font-family="Arial, sans-serif">150.00</text>
+  <rect x="14" y="132" width="142" height="1" fill="#bfc1bf" />
+  <text x="19" y="144" fill="#2B2D21" font-size="7" font-weight="400" font-family="Arial, sans-serif">Documentation</text>
+  <text x="118" y="144" fill="#2B2D21" font-size="7" font-weight="400" font-family="Arial, sans-serif">100.00</text>
+  <rect x="14" y="150" width="142" height="1" fill="#bfc1bf" />
+  <rect x="14" y="166" width="142" height="29" fill="#9b9e96" />
+  <text x="21" y="184" fill="#73766f" font-size="9" font-weight="700" font-family="Arial, sans-serif">TOTAL</text>
+  <text x="111" y="184" fill="#73766f" font-size="12" font-weight="700" font-family="Arial, sans-serif">500.00</text>
+  <text x="14" y="216" fill="#2B2D21" font-size="7" font-weight="400" font-family="Arial, sans-serif">THANK YOU</text>
+</svg>

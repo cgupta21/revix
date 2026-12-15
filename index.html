@@ -1,0 +1,2036 @@
+<!doctype html>
+<html data-theme="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#2B2D21" name="theme-color" />
+    <meta
+      content="PaperForge — a private, local file editing workspace."
+      name="description"
+    />
+    <title>PaperForge — Precision file editing</title>
+    <link href="assets/brand/favicon.svg" rel="icon" type="image/svg+xml" />
+    <link href="assets/brand/favicon.ico" rel="alternate icon" />
+    <link href="assets/brand/apple-touch-icon.png" rel="apple-touch-icon" />
+    <link href="manifest.webmanifest" rel="manifest" />
+    <link href="src/styles.css" rel="stylesheet" />
+    <script src="src/app.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main"> Skip to content </a>
+    <header class="topbar">
+      <a aria-label="PaperForge home" class="brand" href="#home">
+        <img alt="" data-brand="" src="assets/brand/logo-dark.svg" />
+        <span>
+          PAPERFORGE
+          <small> FILE EDITING SYSTEM </small>
+        </span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#workspace"> Workspace </a>
+        <a href="#tools"> Tools </a>
+        <details class="more">
+          <summary>
+            More tools
+            <span aria-hidden="true"> ⌄ </span>
+          </summary>
+          <div class="menu">
+            <a href="https://gravipress.pages.dev/" rel="noopener noreferrer">
+              Gravipress · Compress
+            </a>
+            <a href="https://prismex.pages.dev/" rel="noopener noreferrer">
+              Prismex · Convert
+            </a>
+            <span> VaultForge · Planned </span>
+          </div>
+        </details>
+        <button aria-label="Switch to light theme" class="icon-button" id="theme">
+          ☼
+        </button>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero shell" id="home">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="status-dot"> </span>
+            LOCAL PROCESSING / DESIGN PREVIEW
+          </div>
+          <h1>
+            Reshape your files.
+            <br />
+            <em> With precision. </em>
+          </h1>
+          <p class="intro">
+            A focused workspace for documents and images. No account, no upload, no
+            unnecessary friction.
+          </p>
+          <div class="actions">
+            <button class="primary" id="open-file">
+              Open a file
+              <span> ↗ </span>
+            </button>
+            <a class="secondary" href="#workspace"> Explore workspace </a>
+          </div>
+          <div class="privacy">
+            <span> ◆ </span>
+            Files stay on your device in this preview.
+          </div>
+        </div>
+        <div class="machine-card">
+          <div class="machine-top">
+            <span> PF / SYSTEM 03 </span>
+            <span> PRECISION LASER </span>
+          </div>
+          <div aria-hidden="true" class="laser-stage" id="laser"></div>
+          <div class="machine-bottom">
+            <div>
+              <span class="status-dot"> </span>
+              <span id="laser-phase"> Alignment </span>
+            </div>
+            <button aria-label="Pause animation" class="subtle" id="laser-toggle">
+              Pause
+            </button>
+          </div>
+          <div class="machine-progress">
+            <span id="laser-progress"> </span>
+          </div>
+          <div
+            aria-label="Animation document types"
+            class="sequence"
+            id="laser-sequence"
+          ></div>
+        </div>
+      </section>
+      <section class="shell tools" id="tools">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">01 / TOOLKIT</div>
+            <h2>One workspace. More control.</h2>
+          </div>
+          <p>Start with local previews and text editing. Advanced tools are planned.</p>
+        </div>
+        <div class="tool-grid">
+          <article class="tool">
+            <span class="tool-icon" data-icon="file"> </span>
+            <h3>PDF</h3>
+            <p>View, inspect and rotate PDF pages locally.</p>
+            <span class="tool-tag"> Available </span>
+          </article>
+          <article class="tool">
+            <span class="tool-icon" data-icon="image"> </span>
+            <h3>Images</h3>
+            <p>Preview, rotate and export images.</p>
+            <span class="tool-tag"> Available </span>
+          </article>
+          <article class="tool">
+            <span class="tool-icon" data-icon="text"> </span>
+            <h3>Text</h3>
+            <p>Edit plain text and Markdown source.</p>
+            <span class="tool-tag"> Available </span>
+          </article>
+          <article class="tool">
+            <span class="tool-icon" data-icon="scan"> </span>
+            <h3>OCR</h3>
+            <p>Extract text from scanned files.</p>
+            <span class="tool-tag muted"> Planned </span>
+          </article>
+        </div>
+      </section>
+      <section class="shell workspace-section" id="workspace">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">02 / EDITING WORKSPACE</div>
+            <h2>Built to keep you in flow.</h2>
+          </div>
+          <p>Try the sample or open a local PDF, image, or text file.</p>
+        </div>
+        <div class="workspace" id="drop-zone">
+          <div class="workspace-header">
+            <div class="file-title">
+              <span data-icon="file"> </span>
+              <div>
+                <strong id="file-name"> Sample report.txt </strong>
+                <small id="file-info"> Editable text · Local demo </small>
+              </div>
+            </div>
+            <div class="workspace-actions">
+              <button class="secondary compact" id="sample">Sample</button>
+              <button class="secondary compact" id="browse">Open</button>
+              <button class="primary compact" id="export">Export</button>
+            </div>
+          </div>
+          <div class="workspace-body">
+            <aside aria-label="Workspace tools" class="sidebar">
+              <div class="sidebar-label">EDIT</div>
+              <button class="side-tool" id="select-tool">
+                <span data-icon="text"> </span>
+                Text / preview
+              </button>
+              <button class="side-tool" disabled="" id="rotate">
+                <span data-icon="rotate"> </span>
+                Rotate image
+              </button>
+              <div class="sidebar-label">PDF · VIEW &amp; PAGE</div>
+              <button class="side-tool" disabled="" id="pdf-rotate-preview">
+                <span data-icon="rotate"> </span>
+                Rotate preview
+              </button>
+              <button class="side-tool" disabled="" id="pdf-rotate-page">
+                <span data-icon="rotate"> </span>
+                Rotate page
+              </button>
+              <button class="side-tool" disabled="" id="pdf-organize-toggle">
+                <span data-icon="layers"> </span>
+                Organize pages
+              </button>
+              <button class="side-tool" disabled="" id="pdf-edit-toggle">
+                <span data-icon="pen"> </span>
+                Edit content
+              </button>
+              <button class="side-tool" disabled="" id="pdf-annotate-toggle">
+                <span data-icon="pen"> </span>
+                Annotate
+              </button>
+              <button class="side-tool" disabled="" id="pdf-crop-toggle">
+                <span data-icon="crop"> </span>
+                Crop &amp; resize
+              </button>
+              <button class="side-tool" disabled="" id="pdf-customize-toggle">
+                <span data-icon="file"> </span>
+                Customize
+              </button>
+              <button class="side-tool" disabled="" id="pdf-sign-toggle">
+                <span data-icon="edit"> </span>
+                Sign &amp; fill
+              </button>
+              <div class="sidebar-label">PDF · PLANNED</div>
+              <button class="side-tool" disabled="">
+                <span data-icon="scan"> </span>
+                OCR
+              </button>
+              <div class="sidebar-note">No files are uploaded by PaperForge.</div>
+            </aside>
+            <div class="editor">
+              <div class="toolbar">
+                <span id="editor-mode"> TEXT EDITOR </span>
+                <div class="pdf-toolbar-group" hidden="" id="pdf-nav">
+                  <div class="pdf-page-controls">
+                    <button aria-label="Previous page" class="icon-button" id="pdf-prev">
+                      ‹
+                    </button>
+                    <label class="pdf-page-jump">
+                      <input
+                        aria-label="Current page number"
+                        id="pdf-page-input"
+                        min="1"
+                        type="number"
+                        value="1"
+                      />
+                      <span>
+                        /
+                        <span id="pdf-page-total"> 1 </span>
+                      </span>
+                    </label>
+                    <button aria-label="Next page" class="icon-button" id="pdf-next">
+                      ›
+                    </button>
+                  </div>
+                  <div class="pdf-fit-controls">
+                    <button class="subtle compact-btn" id="pdf-fit-width" type="button">
+                      Fit width
+                    </button>
+                    <button class="subtle compact-btn" id="pdf-fit-page" type="button">
+                      Fit page
+                    </button>
+                    <button
+                      class="subtle compact-btn"
+                      id="pdf-mode-organizer"
+                      type="button"
+                    >
+                      Organize
+                    </button>
+                    <button class="subtle compact-btn" id="pdf-mode-edit" type="button">
+                      Edit
+                    </button>
+                    <button
+                      class="subtle compact-btn"
+                      id="pdf-mode-annotate"
+                      type="button"
+                    >
+                      Annotate
+                    </button>
+                    <button class="subtle compact-btn" id="pdf-mode-crop" type="button">
+                      Crop / Resize
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      id="pdf-mode-customize"
+                      type="button"
+                    >
+                      Customize
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      id="pdf-mode-sign"
+                      type="button"
+                    >
+                      Sign &amp; Fill
+                    </button>
+                  </div>
+                </div>
+                <div class="pdf-history-controls" hidden="" id="pdf-history-controls">
+                  <button
+                    aria-label="Undo (Ctrl+Z)"
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="pdf-undo"
+                    title="Undo (Ctrl+Z)"
+                    type="button"
+                  >
+                    ↶ Undo
+                  </button>
+                  <button
+                    aria-label="Redo (Ctrl+Y)"
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="pdf-redo"
+                    title="Redo (Ctrl+Y)"
+                    type="button"
+                  >
+                    ↷ Redo
+                  </button>
+                  <button
+                    aria-expanded="false"
+                    class="subtle compact-btn"
+                    id="pdf-history-toggle"
+                    type="button"
+                  >
+                    History
+                  </button>
+                </div>
+                <div class="zoom-controls">
+                  <button aria-label="Zoom out" class="icon-button" id="zoom-out">
+                    −
+                  </button>
+                  <output id="zoom-value"> 100% </output>
+                  <button aria-label="Zoom in" class="icon-button" id="zoom-in">+</button>
+                </div>
+              </div>
+              <div class="pdf-edit-toolbar" hidden="" id="pdf-edit-toolbar">
+                <div class="organizer-group">
+                  <button
+                    aria-pressed="true"
+                    class="subtle compact-btn"
+                    data-editor-tool="select"
+                    type="button"
+                  >
+                    Select
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-editor-tool="text"
+                    type="button"
+                  >
+                    Text
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-editor-tool="image"
+                    type="button"
+                  >
+                    Image
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-editor-tool="rect"
+                    type="button"
+                  >
+                    Rect
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-editor-tool="rounded-rect"
+                    type="button"
+                  >
+                    Rounded
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-editor-tool="ellipse"
+                    type="button"
+                  >
+                    Ellipse
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-editor-tool="line"
+                    type="button"
+                  >
+                    Line
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-editor-tool="arrow"
+                    type="button"
+                  >
+                    Arrow
+                  </button>
+                </div>
+                <div class="organizer-group">
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="editor-obj-duplicate"
+                    type="button"
+                  >
+                    Duplicate
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="editor-obj-delete"
+                    type="button"
+                  >
+                    Delete
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="editor-layer-front"
+                    type="button"
+                  >
+                    Front
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="editor-layer-back"
+                    type="button"
+                  >
+                    Back
+                  </button>
+                </div>
+              </div>
+              <div class="pdf-annotate-toolbar" hidden="" id="pdf-annotate-toolbar">
+                <div class="organizer-group">
+                  <button
+                    aria-pressed="true"
+                    class="subtle compact-btn"
+                    data-ann-tool="select"
+                    type="button"
+                  >
+                    Select
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-ann-tool="pen"
+                    type="button"
+                  >
+                    Pen
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-ann-tool="pencil"
+                    type="button"
+                  >
+                    Pencil
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-ann-tool="freehand-highlighter"
+                    type="button"
+                  >
+                    Draw Highlight
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-ann-tool="highlight"
+                    type="button"
+                  >
+                    Highlight
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-ann-tool="underline"
+                    type="button"
+                  >
+                    Underline
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-ann-tool="strikethrough"
+                    type="button"
+                  >
+                    Strike
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-ann-tool="note"
+                    type="button"
+                  >
+                    Note
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-ann-tool="eraser"
+                    type="button"
+                  >
+                    Eraser
+                  </button>
+                </div>
+                <div class="organizer-group ann-style-controls">
+                  <label class="ann-inline-field">
+                    <span>Color</span>
+                    <input id="ann-color" type="color" value="#2b2d21" />
+                  </label>
+                  <label class="ann-inline-field">
+                    <span>Width</span>
+                    <input
+                      id="ann-width"
+                      max="32"
+                      min="0.5"
+                      step="0.5"
+                      type="number"
+                      value="2.5"
+                    />
+                  </label>
+                  <label class="ann-inline-field">
+                    <span>Opacity %</span>
+                    <input
+                      id="ann-opacity"
+                      max="100"
+                      min="5"
+                      step="5"
+                      type="number"
+                      value="100"
+                    />
+                  </label>
+                  <label class="ann-inline-field">
+                    <span>Export</span>
+                    <select id="ann-export-mode">
+                      <option value="native">Native PDF</option>
+                      <option value="flatten">Flatten</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+              <div class="pdf-geometry-toolbar" hidden="" id="pdf-geometry-toolbar">
+                <div class="organizer-group">
+                  <label class="ann-inline-field">
+                    <span>Scope</span>
+                    <select id="geom-scope">
+                      <option value="current">Current page</option>
+                      <option value="selected">Selected pages</option>
+                      <option value="all">All pages</option>
+                      <option value="range">Custom range</option>
+                    </select>
+                  </label>
+                  <input
+                    aria-label="Custom page range"
+                    class="geom-range-input"
+                    hidden=""
+                    id="geom-range"
+                    placeholder="1-3, 5"
+                    type="text"
+                  />
+                  <label class="ann-inline-field">
+                    <span>Units</span>
+                    <select id="geom-unit">
+                      <option value="pt">pt</option>
+                      <option value="mm">mm</option>
+                      <option value="cm">cm</option>
+                      <option value="in">in</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="organizer-group">
+                  <button class="subtle compact-btn" id="geom-auto-crop" type="button">
+                    Auto-crop
+                  </button>
+                  <button class="subtle compact-btn" id="geom-reset" type="button">
+                    Reset
+                  </button>
+                  <button class="secondary compact-btn" id="geom-cancel" type="button">
+                    Cancel
+                  </button>
+                  <button class="primary compact-btn" id="geom-apply-crop" type="button">
+                    Apply crop
+                  </button>
+                </div>
+              </div>
+              <div class="pdf-customize-toolbar" hidden="" id="pdf-customize-toolbar">
+                <div class="organizer-group">
+                  <button
+                    aria-pressed="true"
+                    class="subtle compact-btn"
+                    data-cust-tool="text-watermark"
+                    type="button"
+                  >
+                    Text WM
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-cust-tool="image-watermark"
+                    type="button"
+                  >
+                    Image WM
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-cust-tool="header"
+                    type="button"
+                  >
+                    Header
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-cust-tool="footer"
+                    type="button"
+                  >
+                    Footer
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-cust-tool="page-number"
+                    type="button"
+                  >
+                    Page #
+                  </button>
+                </div>
+                <div class="organizer-group">
+                  <label class="ann-inline-field">
+                    <span>Scope</span>
+                    <select id="cust-scope">
+                      <option value="all">All pages</option>
+                      <option value="current">Current page</option>
+                      <option value="selected">Selected pages</option>
+                      <option value="odd">Odd pages</option>
+                      <option value="even">Even pages</option>
+                      <option value="range">Custom range</option>
+                      <option value="exclude">All except</option>
+                    </select>
+                  </label>
+                  <input
+                    aria-label="Page range or exclusions"
+                    class="geom-range-input"
+                    hidden=""
+                    id="cust-range"
+                    placeholder="1-3, 5"
+                    type="text"
+                  />
+                  <button class="subtle compact-btn" id="cust-reset-form" type="button">
+                    Reset
+                  </button>
+                  <button class="secondary compact-btn" id="cust-cancel" type="button">
+                    Cancel
+                  </button>
+                  <button class="primary compact-btn" id="cust-apply" type="button">
+                    Apply
+                  </button>
+                </div>
+              </div>
+              <div class="pdf-sign-toolbar" hidden="" id="pdf-sign-toolbar">
+                <div class="organizer-group">
+                  <button
+                    aria-pressed="true"
+                    class="subtle compact-btn"
+                    data-sign-tool="fill"
+                    type="button"
+                  >
+                    Fill
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-sign-tool="place-sig"
+                    type="button"
+                  >
+                    Place Sig
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-sign-tool="text"
+                    type="button"
+                  >
+                    Text
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-sign-tool="multiline"
+                    type="button"
+                  >
+                    Multiline
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-sign-tool="checkbox"
+                    type="button"
+                  >
+                    Check
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-sign-tool="radio"
+                    type="button"
+                  >
+                    Radio
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-sign-tool="dropdown"
+                    type="button"
+                  >
+                    Dropdown
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-sign-tool="listbox"
+                    type="button"
+                  >
+                    List
+                  </button>
+                </div>
+                <div class="organizer-group">
+                  <label class="ann-inline-field">
+                    <span>Form Export</span>
+                    <select id="form-export-mode">
+                      <option value="interactive">Interactive</option>
+                      <option value="flatten">Flatten</option>
+                    </select>
+                  </label>
+                  <button class="subtle compact-btn" id="form-validate-btn" type="button">
+                    Validate
+                  </button>
+                  <button class="subtle compact-btn" id="form-reset-btn" type="button">
+                    Reset
+                  </button>
+                </div>
+              </div>
+              <div class="editor-body" id="editor-viewer-body">
+                <aside
+                  aria-label="Page thumbnails"
+                  class="pdf-thumbnails"
+                  hidden=""
+                  id="pdf-thumbnails"
+                ></aside>
+                <div class="editor-scroll" id="editor-scroll">
+                  <div class="editor-content" id="editor-content"></div>
+                </div>
+                <aside
+                  aria-label="Object properties and layers"
+                  class="pdf-editor-sidebar"
+                  hidden=""
+                  id="pdf-editor-sidebar"
+                >
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">PROPERTIES</div>
+                    <p class="editor-props-empty" id="editor-props-empty">
+                      Select an object or choose a tool to place one on the page.
+                    </p>
+                    <div class="editor-props-form" hidden="" id="editor-props-form">
+                      <div class="prop-grid">
+                        <label>
+                          <span>X (pt)</span>
+                          <input id="prop-x" step="1" type="number" />
+                        </label>
+                        <label>
+                          <span>Y (pt)</span>
+                          <input id="prop-y" step="1" type="number" />
+                        </label>
+                        <label>
+                          <span>W (pt)</span>
+                          <input id="prop-w" min="8" step="1" type="number" />
+                        </label>
+                        <label>
+                          <span>H (pt)</span>
+                          <input id="prop-h" min="8" step="1" type="number" />
+                        </label>
+                        <label>
+                          <span>Rot °</span>
+                          <input id="prop-rot" step="1" type="number" />
+                        </label>
+                        <label>
+                          <span>Opacity %</span>
+                          <input
+                            id="prop-opacity"
+                            max="100"
+                            min="5"
+                            step="5"
+                            type="number"
+                          />
+                        </label>
+                      </div>
+                      <label class="prop-check">
+                        <input id="prop-lock-aspect" type="checkbox" />
+                        <span>Lock aspect ratio</span>
+                      </label>
+                      <div class="prop-align-row">
+                        <button
+                          class="subtle compact-btn"
+                          data-align-obj="left"
+                          type="button"
+                        >
+                          L
+                        </button>
+                        <button
+                          class="subtle compact-btn"
+                          data-align-obj="center-h"
+                          type="button"
+                        >
+                          CH
+                        </button>
+                        <button
+                          class="subtle compact-btn"
+                          data-align-obj="right"
+                          type="button"
+                        >
+                          R
+                        </button>
+                        <button
+                          class="subtle compact-btn"
+                          data-align-obj="top"
+                          type="button"
+                        >
+                          T
+                        </button>
+                        <button
+                          class="subtle compact-btn"
+                          data-align-obj="center-v"
+                          type="button"
+                        >
+                          CV
+                        </button>
+                        <button
+                          class="subtle compact-btn"
+                          data-align-obj="bottom"
+                          type="button"
+                        >
+                          B
+                        </button>
+                      </div>
+                      <div class="prop-subgroup" hidden="" id="prop-text-group">
+                        <label class="prop-field">
+                          <span>Text</span>
+                          <textarea id="prop-text" rows="3"></textarea>
+                        </label>
+                        <div class="prop-grid">
+                          <label>
+                            <span>Font</span>
+                            <select id="prop-font">
+                              <option value="helvetica">Helvetica</option>
+                              <option value="times">Times</option>
+                              <option value="courier">Courier</option>
+                            </select>
+                          </label>
+                          <label>
+                            <span>Size</span>
+                            <input id="prop-font-size" max="144" min="6" type="number" />
+                          </label>
+                          <label>
+                            <span>Align</span>
+                            <select id="prop-align">
+                              <option value="left">Left</option>
+                              <option value="center">Center</option>
+                              <option value="right">Right</option>
+                            </select>
+                          </label>
+                          <label>
+                            <span>Line sp.</span>
+                            <input
+                              id="prop-line-height"
+                              max="3"
+                              min="1"
+                              step="0.05"
+                              type="number"
+                            />
+                          </label>
+                        </div>
+                        <div class="prop-style-row">
+                          <button class="subtle compact-btn" id="prop-bold" type="button">
+                            B
+                          </button>
+                          <button
+                            class="subtle compact-btn"
+                            id="prop-italic"
+                            type="button"
+                          >
+                            I
+                          </button>
+                          <input
+                            aria-label="Text color"
+                            id="prop-text-color"
+                            type="color"
+                          />
+                        </div>
+                      </div>
+                      <div class="prop-subgroup" hidden="" id="prop-shape-group">
+                        <div class="prop-style-row">
+                          <label>
+                            <span>Fill</span>
+                            <input id="prop-fill-color" type="color" />
+                          </label>
+                          <label>
+                            <span>Stroke</span>
+                            <input id="prop-stroke-color" type="color" />
+                          </label>
+                        </div>
+                        <label class="prop-check">
+                          <input id="prop-transparent-fill" type="checkbox" />
+                          <span>Transparent fill</span>
+                        </label>
+                        <label class="prop-field">
+                          <span>Stroke width</span>
+                          <input
+                            id="prop-stroke-width"
+                            max="32"
+                            min="0"
+                            step="0.5"
+                            type="number"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">LAYERS</div>
+                    <ul class="editor-layers-list" id="editor-layers-list"></ul>
+                  </div>
+                </aside>
+                <aside
+                  aria-label="Annotations panel"
+                  class="pdf-annotations-sidebar"
+                  hidden=""
+                  id="pdf-annotations-sidebar"
+                >
+                  <p class="ann-notice" hidden="" id="ann-text-notice"></p>
+                  <div class="editor-panel-section" hidden="" id="ann-selected-props">
+                    <div class="sidebar-label">
+                      SELECTED · <span id="ann-sel-type">NOTE</span>
+                    </div>
+                    <div class="prop-style-row">
+                      <label class="ann-inline-field">
+                        <span>Color</span>
+                        <input id="ann-sel-color" type="color" />
+                      </label>
+                      <label class="ann-inline-field">
+                        <span>Opacity %</span>
+                        <input
+                          id="ann-sel-opacity"
+                          max="100"
+                          min="5"
+                          step="5"
+                          type="number"
+                        />
+                      </label>
+                      <button
+                        class="subtle compact-btn"
+                        id="ann-sel-delete"
+                        type="button"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                    <div class="prop-subgroup" hidden="" id="ann-note-fields">
+                      <label class="prop-field">
+                        <span>Comment</span>
+                        <textarea id="ann-note-text" rows="3"></textarea>
+                      </label>
+                      <label class="prop-check">
+                        <input id="ann-note-collapsed" type="checkbox" />
+                        <span>Collapse marker</span>
+                      </label>
+                      <small class="ann-note-meta" id="ann-note-meta"></small>
+                    </div>
+                  </div>
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">ANNOTATIONS</div>
+                    <label class="prop-field">
+                      <span>Author (local)</span>
+                      <input
+                        id="ann-author-input"
+                        placeholder="Optional name"
+                        type="text"
+                      />
+                    </label>
+                    <div class="prop-grid">
+                      <select aria-label="Filter by page" id="ann-filter-page">
+                        <option value="all">All pages</option>
+                        <option value="current">Current page</option>
+                      </select>
+                      <select aria-label="Filter by type" id="ann-filter-type">
+                        <option value="all">All types</option>
+                        <option value="ink">Drawing</option>
+                        <option value="highlight">Highlight</option>
+                        <option value="underline">Underline</option>
+                        <option value="strikethrough">Strike</option>
+                        <option value="note">Note</option>
+                      </select>
+                    </div>
+                    <ul class="editor-layers-list" id="pdf-annotations-list"></ul>
+                  </div>
+                </aside>
+                <aside
+                  aria-label="Page geometry and resize controls"
+                  class="pdf-geometry-sidebar"
+                  hidden=""
+                  id="pdf-geometry-sidebar"
+                >
+                  <p class="ann-notice" hidden="" id="geom-warning"></p>
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">CROP MARGINS</div>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Top</span>
+                        <input id="crop-top" min="0" step="1" type="number" value="0" />
+                      </label>
+                      <label>
+                        <span>Right</span>
+                        <input id="crop-right" min="0" step="1" type="number" value="0" />
+                      </label>
+                      <label>
+                        <span>Bottom</span>
+                        <input
+                          id="crop-bottom"
+                          min="0"
+                          step="1"
+                          type="number"
+                          value="0"
+                        />
+                      </label>
+                      <label>
+                        <span>Left</span>
+                        <input id="crop-left" min="0" step="1" type="number" value="0" />
+                      </label>
+                    </div>
+                    <label class="prop-check">
+                      <input checked="" id="crop-guides" type="checkbox" />
+                      <span>Rule-of-thirds guides</span>
+                    </label>
+                    <label class="prop-check">
+                      <input id="crop-lock-aspect" type="checkbox" />
+                      <span>Lock crop aspect</span>
+                    </label>
+                    <label class="prop-check">
+                      <input id="crop-proportional" type="checkbox" />
+                      <span>Proportional batch crop</span>
+                    </label>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Tolerance</span>
+                        <input
+                          id="crop-tolerance"
+                          max="100"
+                          min="2"
+                          type="number"
+                          value="18"
+                        />
+                      </label>
+                      <label>
+                        <span>Padding</span>
+                        <input
+                          id="crop-padding"
+                          max="144"
+                          min="0"
+                          type="number"
+                          value="12"
+                        />
+                      </label>
+                    </div>
+                    <div class="geom-dims">
+                      <span>Orig: <strong id="geom-orig-dims">—</strong></span>
+                      <span>Crop: <strong id="geom-crop-dims">—</strong></span>
+                    </div>
+                    <small class="ann-note-meta">
+                      Non-destructive crop: cropped-out content may remain recoverable in
+                      the PDF.
+                    </small>
+                  </div>
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">RESIZE PAGE</div>
+                    <label class="prop-field">
+                      <span>Preset</span>
+                      <select id="resize-preset">
+                        <option value="original">Original size</option>
+                        <option value="a3">A3</option>
+                        <option value="a4">A4</option>
+                        <option value="a5">A5</option>
+                        <option value="letter">US Letter</option>
+                        <option value="legal">US Legal</option>
+                        <option value="tabloid">Tabloid</option>
+                        <option value="custom">Custom</option>
+                      </select>
+                    </label>
+                    <label class="prop-field">
+                      <span>Orientation</span>
+                      <select id="resize-orientation">
+                        <option value="portrait">Portrait</option>
+                        <option value="landscape">Landscape</option>
+                      </select>
+                    </label>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Width</span>
+                        <input id="resize-width" min="1" step="1" type="number" />
+                      </label>
+                      <label>
+                        <span>Height</span>
+                        <input id="resize-height" min="1" step="1" type="number" />
+                      </label>
+                    </div>
+                    <label class="prop-check">
+                      <input id="resize-lock-aspect" type="checkbox" />
+                      <span>Lock resize aspect</span>
+                    </label>
+                    <label class="prop-field">
+                      <span>Content scaling</span>
+                      <select id="resize-scaling">
+                        <option value="fit">Fit (preserve ratio)</option>
+                        <option value="actual">Actual size</option>
+                        <option value="fill">Fill (may clip)</option>
+                        <option value="stretch">Stretch (may distort)</option>
+                      </select>
+                    </label>
+                    <p class="ann-notice" hidden="" id="resize-scaling-note"></p>
+                    <div
+                      class="geom-align-grid"
+                      role="group"
+                      aria-label="Content alignment"
+                    >
+                      <button
+                        class="subtle compact-btn"
+                        data-geom-align="top-left"
+                        type="button"
+                      >
+                        ↖
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-geom-align="top-center"
+                        type="button"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-geom-align="top-right"
+                        type="button"
+                      >
+                        ↗
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-geom-align="middle-left"
+                        type="button"
+                      >
+                        ←
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="subtle compact-btn"
+                        data-geom-align="center"
+                        type="button"
+                      >
+                        •
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-geom-align="middle-right"
+                        type="button"
+                      >
+                        →
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-geom-align="bottom-left"
+                        type="button"
+                      >
+                        ↙
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-geom-align="bottom-center"
+                        type="button"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-geom-align="bottom-right"
+                        type="button"
+                      >
+                        ↘
+                      </button>
+                    </div>
+                    <button
+                      class="primary compact-btn"
+                      id="geom-apply-resize"
+                      type="button"
+                    >
+                      Apply resize
+                    </button>
+                  </div>
+                </aside>
+                <aside
+                  aria-label="Watermark, header, footer, and page numbering controls"
+                  class="pdf-customize-sidebar"
+                  hidden=""
+                  id="pdf-customize-sidebar"
+                >
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">CUSTOMIZATION</div>
+                    <label class="prop-field">
+                      <span>Label</span>
+                      <input id="cust-name" placeholder="Rule name" type="text" />
+                    </label>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Font</span>
+                        <select id="cust-font-family">
+                          <option value="helvetica">Helvetica</option>
+                          <option value="times">Times</option>
+                          <option value="courier">Courier</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Size (pt)</span>
+                        <input
+                          id="cust-font-size"
+                          max="200"
+                          min="6"
+                          step="1"
+                          type="number"
+                          value="42"
+                        />
+                      </label>
+                    </div>
+                    <div class="prop-style-row">
+                      <button
+                        aria-pressed="false"
+                        class="subtle compact-btn"
+                        id="cust-bold"
+                        type="button"
+                      >
+                        B
+                      </button>
+                      <button
+                        aria-pressed="false"
+                        class="subtle compact-btn"
+                        id="cust-italic"
+                        type="button"
+                      >
+                        I
+                      </button>
+                      <input
+                        aria-label="Text color"
+                        id="cust-color"
+                        type="color"
+                        value="#2b2d21"
+                      />
+                      <label class="ann-inline-field">
+                        <span>Opacity %</span>
+                        <input
+                          id="cust-opacity"
+                          max="100"
+                          min="5"
+                          step="5"
+                          type="number"
+                          value="35"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="editor-panel-section" id="cust-watermark-group">
+                    <div class="sidebar-label">WATERMARK</div>
+                    <div id="cust-text-group">
+                      <label class="prop-field">
+                        <span>Text ({{page}}, {{total}}, {{filename}}, {{date}})</span>
+                        <input id="cust-wm-text" type="text" value="CONFIDENTIAL" />
+                      </label>
+                    </div>
+                    <div hidden="" id="cust-image-group">
+                      <input
+                        accept="image/png,image/jpeg,image/webp"
+                        hidden=""
+                        id="cust-wm-image-input"
+                        type="file"
+                      />
+                      <button
+                        class="subtle compact-btn"
+                        id="cust-wm-image-btn"
+                        type="button"
+                      >
+                        Choose PNG / JPG / WebP
+                      </button>
+                      <small class="ann-note-meta" id="cust-wm-image-label">
+                        No image selected
+                      </small>
+                    </div>
+                    <div class="prop-grid" id="cust-layer-row">
+                      <label>
+                        <span>Layer</span>
+                        <select id="cust-layer">
+                          <option value="foreground">Foreground</option>
+                          <option value="background">Background</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Rotation (°)</span>
+                        <input
+                          id="cust-rotation"
+                          max="360"
+                          min="-360"
+                          step="5"
+                          type="number"
+                          value="-35"
+                        />
+                      </label>
+                    </div>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Scale</span>
+                        <input
+                          id="cust-scale"
+                          max="5"
+                          min="0.05"
+                          step="0.1"
+                          type="number"
+                          value="1"
+                        />
+                      </label>
+                      <label class="prop-check">
+                        <input id="cust-prop-scale" type="checkbox" />
+                        <span>Proportional</span>
+                      </label>
+                    </div>
+                    <label class="prop-check">
+                      <input id="cust-tiled" type="checkbox" />
+                      <span>Tiled repetition</span>
+                    </label>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Tile X (pt)</span>
+                        <input
+                          id="cust-tile-spacing-x"
+                          max="2000"
+                          min="24"
+                          step="10"
+                          type="number"
+                          value="180"
+                        />
+                      </label>
+                      <label>
+                        <span>Tile Y (pt)</span>
+                        <input
+                          id="cust-tile-spacing-y"
+                          max="2000"
+                          min="24"
+                          step="10"
+                          type="number"
+                          value="160"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="editor-panel-section" hidden="" id="cust-hf-group">
+                    <div class="sidebar-label">HEADER / FOOTER</div>
+                    <label class="prop-field">
+                      <span>Left</span>
+                      <input id="cust-hf-left" placeholder="Left text" type="text" />
+                    </label>
+                    <label class="prop-field">
+                      <span>Center</span>
+                      <input id="cust-hf-center" placeholder="{{filename}}" type="text" />
+                    </label>
+                    <label class="prop-field">
+                      <span>Right</span>
+                      <input id="cust-hf-right" placeholder="{{date}}" type="text" />
+                    </label>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Margin X (pt)</span>
+                        <input
+                          id="cust-hf-margin-x"
+                          max="360"
+                          min="0"
+                          step="2"
+                          type="number"
+                          value="36"
+                        />
+                      </label>
+                      <label>
+                        <span>Offset (pt)</span>
+                        <input
+                          id="cust-hf-edge-offset"
+                          max="360"
+                          min="12"
+                          step="2"
+                          type="number"
+                          value="24"
+                        />
+                      </label>
+                    </div>
+                    <label class="prop-check">
+                      <input id="cust-hf-sep-enabled" type="checkbox" />
+                      <span>Separator line</span>
+                    </label>
+                    <div class="prop-style-row">
+                      <input
+                        aria-label="Separator color"
+                        id="cust-hf-sep-color"
+                        type="color"
+                        value="#9da1a6"
+                      />
+                      <label class="ann-inline-field">
+                        <span>Thickness</span>
+                        <input
+                          id="cust-hf-sep-thickness"
+                          max="12"
+                          min="0.25"
+                          step="0.25"
+                          type="number"
+                          value="0.75"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="editor-panel-section" hidden="" id="cust-pn-group">
+                    <div class="sidebar-label">PAGE NUMBERING</div>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Format</span>
+                        <select id="cust-pn-format">
+                          <option value="decimal">1, 2, 3</option>
+                          <option value="roman-upper">I, II, III</option>
+                          <option value="roman-lower">i, ii, iii</option>
+                          <option value="alpha-upper">A, B, C</option>
+                          <option value="alpha-lower">a, b, c</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Start #</span>
+                        <input
+                          id="cust-pn-start"
+                          min="1"
+                          step="1"
+                          type="number"
+                          value="1"
+                        />
+                      </label>
+                    </div>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Mode</span>
+                        <select id="cust-pn-mode">
+                          <option value="position">By position</option>
+                          <option value="sequential">Sequential</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Placement</span>
+                        <select id="cust-pn-placement">
+                          <option value="footer">Footer</option>
+                          <option value="header">Header</option>
+                          <option value="custom">Custom 9-pt</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Prefix</span>
+                        <input id="cust-pn-prefix" placeholder="Page " type="text" />
+                      </label>
+                      <label>
+                        <span>Suffix</span>
+                        <input id="cust-pn-suffix" placeholder="" type="text" />
+                      </label>
+                    </div>
+                    <label class="prop-check">
+                      <input id="cust-pn-include-total" type="checkbox" />
+                      <span>Page X of Y</span>
+                    </label>
+                  </div>
+                  <div class="editor-panel-section" id="cust-align-section">
+                    <div class="sidebar-label">POSITION &amp; OFFSET</div>
+                    <div
+                      class="geom-align-grid"
+                      role="group"
+                      aria-label="Placement alignment"
+                    >
+                      <button
+                        class="subtle compact-btn"
+                        data-cust-align="top-left"
+                        type="button"
+                      >
+                        ↖
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-cust-align="top-center"
+                        type="button"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-cust-align="top-right"
+                        type="button"
+                      >
+                        ↗
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-cust-align="middle-left"
+                        type="button"
+                      >
+                        ←
+                      </button>
+                      <button
+                        aria-pressed="true"
+                        class="subtle compact-btn"
+                        data-cust-align="center"
+                        type="button"
+                      >
+                        •
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-cust-align="middle-right"
+                        type="button"
+                      >
+                        →
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-cust-align="bottom-left"
+                        type="button"
+                      >
+                        ↙
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-cust-align="bottom-center"
+                        type="button"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-cust-align="bottom-right"
+                        type="button"
+                      >
+                        ↘
+                      </button>
+                    </div>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Offset X</span>
+                        <input id="cust-offset-x" step="2" type="number" value="0" />
+                      </label>
+                      <label>
+                        <span>Offset Y</span>
+                        <input id="cust-offset-y" step="2" type="number" value="0" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">APPLIED RULES</div>
+                    <ul class="cust-list" id="cust-list"></ul>
+                    <small class="ann-note-meta">
+                      Exported watermarks, headers, and page numbers become PDF content
+                      (not copy protection or DRM).
+                    </small>
+                  </div>
+                </aside>
+                <aside
+                  aria-label="Signatures and PDF forms"
+                  class="pdf-sign-sidebar"
+                  hidden=""
+                  id="pdf-sign-sidebar"
+                >
+                  <p class="ann-notice" hidden="" id="sign-warning-banner"></p>
+                  <p class="ann-notice" hidden="" id="form-validation-summary"></p>
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">CREATE SIGNATURE</div>
+                    <div class="prop-grid">
+                      <label>
+                        <span>Type</span>
+                        <select id="sig-category">
+                          <option value="signature">Signature</option>
+                          <option value="initials">Initials</option>
+                        </select>
+                      </label>
+                      <label>
+                        <span>Name</span>
+                        <input
+                          id="sig-name-input"
+                          placeholder="My Signature"
+                          type="text"
+                        />
+                      </label>
+                    </div>
+                    <canvas
+                      aria-label="Signature drawing pad"
+                      class="sig-draw-canvas"
+                      height="120"
+                      id="sig-draw-canvas"
+                      width="320"
+                    ></canvas>
+                    <div class="prop-style-row">
+                      <input
+                        aria-label="Signature ink color"
+                        id="sig-draw-color"
+                        type="color"
+                        value="#1f2328"
+                      />
+                      <label class="ann-inline-field">
+                        <span>Width</span>
+                        <input
+                          id="sig-draw-width"
+                          max="16"
+                          min="1"
+                          step="0.5"
+                          type="number"
+                          value="2.5"
+                        />
+                      </label>
+                      <button class="subtle compact-btn" id="sig-draw-undo" type="button">
+                        Undo
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        id="sig-draw-clear"
+                        type="button"
+                      >
+                        Clear
+                      </button>
+                      <button
+                        class="primary compact-btn"
+                        id="sig-draw-save"
+                        type="button"
+                      >
+                        Save
+                      </button>
+                    </div>
+                    <div class="prop-subgroup">
+                      <label class="prop-field">
+                        <span>Type signature / initials</span>
+                        <input id="sig-type-text" placeholder="Jane Doe" type="text" />
+                      </label>
+                      <div class="prop-grid">
+                        <label>
+                          <span>Font</span>
+                          <select id="sig-type-font">
+                            <option value="times">Times</option>
+                            <option value="helvetica">Helvetica</option>
+                            <option value="courier">Courier</option>
+                          </select>
+                        </label>
+                        <label>
+                          <span>Size</span>
+                          <input
+                            id="sig-type-size"
+                            max="72"
+                            min="10"
+                            type="number"
+                            value="28"
+                          />
+                        </label>
+                      </div>
+                      <div class="prop-style-row">
+                        <input
+                          aria-label="Typed signature color"
+                          id="sig-type-color"
+                          type="color"
+                          value="#1f2328"
+                        />
+                        <button
+                          class="subtle compact-btn"
+                          id="sig-type-save"
+                          type="button"
+                        >
+                          Save Typed
+                        </button>
+                        <input
+                          accept="image/png,image/jpeg,image/webp"
+                          hidden=""
+                          id="sig-upload-input"
+                          type="file"
+                        />
+                        <button
+                          class="subtle compact-btn"
+                          id="sig-upload-btn"
+                          type="button"
+                        >
+                          Upload
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">SAVED SIGNATURES</div>
+                    <ul class="cust-list" id="sig-def-list"></ul>
+                    <div class="prop-subgroup" hidden="" id="sig-sel-props">
+                      <div class="prop-grid">
+                        <label>
+                          <span>Rotation (°)</span>
+                          <input
+                            id="sig-sel-rot"
+                            max="360"
+                            min="-360"
+                            step="5"
+                            type="number"
+                          />
+                        </label>
+                        <label>
+                          <span>Opacity %</span>
+                          <input
+                            id="sig-sel-opacity"
+                            max="100"
+                            min="5"
+                            step="5"
+                            type="number"
+                          />
+                        </label>
+                      </div>
+                      <button
+                        class="subtle compact-btn"
+                        id="sig-sel-delete"
+                        type="button"
+                      >
+                        Delete Placement
+                      </button>
+                    </div>
+                  </div>
+                  <div class="editor-panel-section">
+                    <div class="sidebar-label">FORM FIELDS</div>
+                    <ul class="cust-list" id="form-field-list"></ul>
+                    <div class="prop-subgroup" hidden="" id="form-sel-props">
+                      <label class="prop-field">
+                        <span>Field name</span>
+                        <input id="form-prop-name" type="text" />
+                      </label>
+                      <label class="prop-field">
+                        <span>Options (comma separated)</span>
+                        <input id="form-prop-options" type="text" />
+                      </label>
+                      <label class="prop-field">
+                        <span>Validation</span>
+                        <select id="form-prop-validation">
+                          <option value="none">None</option>
+                          <option value="email">Email</option>
+                          <option value="number">Number</option>
+                        </select>
+                      </label>
+                      <div class="prop-style-row">
+                        <label class="prop-check">
+                          <input id="form-prop-required" type="checkbox" />
+                          <span>Required</span>
+                        </label>
+                        <label class="prop-check">
+                          <input id="form-prop-readonly" type="checkbox" />
+                          <span>Read-only</span>
+                        </label>
+                      </div>
+                      <button
+                        class="subtle compact-btn"
+                        id="form-prop-delete"
+                        type="button"
+                      >
+                        Delete Field
+                      </button>
+                    </div>
+                    <small class="ann-note-meta">
+                      Visual electronic signatures only (not cryptographic certificates).
+                    </small>
+                  </div>
+                </aside>
+              </div>
+              <div class="pdf-organizer" hidden="" id="pdf-organizer">
+                <div class="organizer-toolbar">
+                  <div class="organizer-group">
+                    <span class="organizer-count" id="org-selection-count">
+                      0 / 0 selected
+                    </span>
+                    <button class="subtle compact-btn" id="org-select-all" type="button">
+                      Select all
+                    </button>
+                    <button
+                      class="subtle compact-btn"
+                      id="org-deselect-all"
+                      type="button"
+                    >
+                      Deselect
+                    </button>
+                  </div>
+                  <div class="organizer-group">
+                    <button class="subtle compact-btn" id="org-rotate-90" type="button">
+                      ↻ 90°
+                    </button>
+                    <button class="subtle compact-btn" id="org-rotate-180" type="button">
+                      180°
+                    </button>
+                    <button class="subtle compact-btn" id="org-rotate-270" type="button">
+                      ↺ 270°
+                    </button>
+                    <button class="subtle compact-btn" id="org-duplicate" type="button">
+                      Duplicate
+                    </button>
+                    <button class="subtle compact-btn" id="org-delete" type="button">
+                      Delete
+                    </button>
+                    <button class="subtle compact-btn" id="org-reverse" type="button">
+                      Reverse
+                    </button>
+                  </div>
+                  <div class="organizer-group">
+                    <button
+                      class="subtle compact-btn"
+                      id="org-insert-blank"
+                      type="button"
+                    >
+                      + Blank
+                    </button>
+                    <button class="subtle compact-btn" id="org-insert-pdf" type="button">
+                      + PDF
+                    </button>
+                    <button class="subtle compact-btn" id="org-merge" type="button">
+                      Merge
+                    </button>
+                    <button class="subtle compact-btn" id="org-split" type="button">
+                      Split
+                    </button>
+                    <button class="subtle compact-btn" id="org-extract" type="button">
+                      Extract
+                    </button>
+                    <button class="primary compact-btn" id="org-done" type="button">
+                      Viewer
+                    </button>
+                  </div>
+                </div>
+                <div class="organizer-grid" id="org-grid" role="list"></div>
+              </div>
+              <aside
+                aria-label="Document history"
+                class="pdf-history-panel"
+                hidden=""
+                id="pdf-history-panel"
+              >
+                <div class="history-header">
+                  <span>DOCUMENT HISTORY</span>
+                  <button
+                    class="subtle compact-btn"
+                    id="pdf-reset-original"
+                    type="button"
+                  >
+                    Reset
+                  </button>
+                </div>
+                <div class="history-eviction" hidden="" id="history-eviction-note"></div>
+                <ul class="history-list" id="history-list"></ul>
+              </aside>
+              <div class="editor-footer">
+                <span id="editor-status" role="status"> Ready </span>
+                <span> LOCAL SESSION </span>
+              </div>
+            </div>
+            <aside aria-label="File properties" class="inspector">
+              <div class="sidebar-label">PROPERTIES</div>
+              <dl>
+                <dt>Type</dt>
+                <dd id="property-type">Text</dd>
+                <dt>Size</dt>
+                <dd id="property-size">—</dd>
+                <dt>Processing</dt>
+                <dd>On device</dd>
+              </dl>
+              <dl class="inspector-pdf" hidden="" id="inspector-pdf">
+                <dt>Pages</dt>
+                <dd id="property-pages">—</dd>
+                <dt>Dimensions</dt>
+                <dd id="property-dimensions">—</dd>
+                <dt>Preview rot.</dt>
+                <dd id="property-preview-rotation">0°</dd>
+                <dt>Page rot.</dt>
+                <dd id="property-page-rotation">0°</dd>
+                <dt>Metadata</dt>
+                <dd id="property-metadata">—</dd>
+              </dl>
+              <div class="sidebar-label">SESSION</div>
+              <p>Changes are kept in memory until you export or leave this page.</p>
+            </aside>
+          </div>
+        </div>
+        <input
+          accept=".pdf,.txt,.md,.csv,.json,image/png,image/jpeg,image/webp,image/gif,image/bmp"
+          hidden=""
+          id="file-input"
+          type="file"
+        />
+        <input accept=".pdf" hidden="" id="pdf-insert-input" type="file" />
+        <input accept=".pdf" hidden="" id="pdf-merge-input" multiple="" type="file" />
+        <input
+          accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+          hidden=""
+          id="editor-image-input"
+          type="file"
+        />
+        <dialog aria-labelledby="confirm-title" class="pf-dialog" id="dialog-confirm">
+          <form method="dialog">
+            <h3 id="confirm-title">Confirm action</h3>
+            <p id="confirm-message"></p>
+            <div class="dialog-actions">
+              <button class="secondary compact" id="confirm-cancel" type="button">
+                Cancel
+              </button>
+              <button class="primary compact" id="confirm-ok" type="submit">
+                Confirm
+              </button>
+            </div>
+          </form>
+        </dialog>
+        <dialog aria-labelledby="blank-title" class="pf-dialog" id="dialog-blank">
+          <form id="blank-form" method="dialog">
+            <h3 id="blank-title">Insert blank page</h3>
+            <label class="dialog-field">
+              <span>Page size</span>
+              <select id="blank-preset">
+                <option value="letter">Letter (612 × 792 pt)</option>
+                <option value="a4">A4 (595 × 842 pt)</option>
+                <option value="legal">Legal (612 × 1008 pt)</option>
+                <option value="custom">Custom (pt)</option>
+              </select>
+            </label>
+            <div class="dialog-row" id="blank-custom-row">
+              <label class="dialog-field">
+                <span>Width (pt)</span>
+                <input id="blank-width" max="14400" min="72" type="number" value="612" />
+              </label>
+              <label class="dialog-field">
+                <span>Height (pt)</span>
+                <input id="blank-height" max="14400" min="72" type="number" value="792" />
+              </label>
+            </div>
+            <div class="dialog-row">
+              <label class="dialog-field">
+                <span>Orientation</span>
+                <select id="blank-orientation">
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+              </label>
+              <label class="dialog-field">
+                <span>Insert position</span>
+                <select id="blank-position">
+                  <option value="after">After selection / end</option>
+                  <option value="start">Beginning of document</option>
+                  <option value="end">End of document</option>
+                </select>
+              </label>
+            </div>
+            <div class="dialog-actions">
+              <button class="secondary compact" id="blank-cancel" type="button">
+                Cancel
+              </button>
+              <button class="primary compact" type="submit">Insert page</button>
+            </div>
+          </form>
+        </dialog>
+        <dialog aria-labelledby="merge-title" class="pf-dialog" id="dialog-merge">
+          <form id="merge-form" method="dialog">
+            <h3 id="merge-title">Merge PDF files</h3>
+            <p class="dialog-note">
+              Order the PDFs below. All files are validated locally before merging.
+            </p>
+            <div class="merge-toolbar">
+              <button class="secondary compact" id="merge-add-files" type="button">
+                + Add PDF files
+              </button>
+              <span id="merge-summary">1 file queued</span>
+            </div>
+            <ul class="merge-list" id="merge-list"></ul>
+            <p class="dialog-error" hidden="" id="merge-error"></p>
+            <div class="dialog-actions">
+              <button class="secondary compact" id="merge-cancel" type="button">
+                Cancel
+              </button>
+              <button class="primary compact" id="merge-apply" type="submit">
+                Merge PDFs
+              </button>
+            </div>
+          </form>
+        </dialog>
+        <dialog aria-labelledby="split-title" class="pf-dialog" id="dialog-split">
+          <form id="split-form" method="dialog">
+            <h3 id="split-title">Split PDF</h3>
+            <label class="dialog-field">
+              <span>Split mode</span>
+              <select id="split-mode">
+                <option value="individual">Individual pages (1 PDF per page)</option>
+                <option value="ranges">Custom page ranges (e.g. 1-2, 3, 4-6)</option>
+                <option value="interval">Fixed page interval</option>
+              </select>
+            </label>
+            <label class="dialog-field" hidden="" id="split-ranges-field">
+              <span>Page ranges</span>
+              <input id="split-ranges" placeholder="1-2, 3, 4-5" type="text" />
+            </label>
+            <label class="dialog-field" hidden="" id="split-interval-field">
+              <span>Pages per output file</span>
+              <input id="split-interval" min="1" type="number" value="2" />
+            </label>
+            <p class="dialog-error" hidden="" id="split-error"></p>
+            <div class="split-results" hidden="" id="split-results">
+              <div class="split-results-head">
+                <span id="split-results-count"></span>
+                <button class="primary compact-btn" id="split-download-zip" type="button">
+                  Download ZIP
+                </button>
+              </div>
+              <ul class="split-list" id="split-list"></ul>
+            </div>
+            <div class="dialog-actions">
+              <button class="secondary compact" id="split-close" type="button">
+                Close
+              </button>
+              <button class="primary compact" id="split-generate" type="submit">
+                Generate splits
+              </button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+    </main>
+    <footer class="shell footer">
+      <span> PAPERFORGE / UI FOUNDATION </span>
+      <span> Private by design · No account required </span>
+    </footer>
+  </body>
+</html>
