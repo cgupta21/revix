@@ -60,6 +60,13 @@ names, source identifiers, and package metadata were migrated.
 - JavaScript bundle: 1,120.68 kB minified / 381.93 kB gzip.
 - No dependency changes.
 
+## Final branding cleanup & live verification
+
+- Animation labels updated: `PF / SYSTEM 03` → `RX / SYSTEM 03` in `index.html` and `PF-03 · DEMO` → `RX-03 · DEMO` in `src/animation.js`.
+- Homepage `01 / TOOLKIT` descriptions updated in `index.html` to reflect completed PDF editing features through Phase 04B (`Edit, organize, annotate, sign and export files locally in your browser.` and `Organize, edit, annotate, crop, watermark, sign and fill PDFs locally.`).
+- Targeted browser verification: Passed.
+- Live Cloudflare Pages HTTP asset checks (`https://paperforge-2em.pages.dev/`): Passed (`200` for `/`, deployed JS/CSS bundles, `pdfjs/pdf.worker.min.mjs`, `pdfjs/standard_fonts/FoxitSans.pfb`, `pdfjs/cmaps/78-EUC-H.bcmap`, and `pdfjs/wasm/openjpeg.wasm`).
+
 ## Preserved functionality and infrastructure
 
 All Phase 01 through Phase 04B functionality is preserved. The roadmap

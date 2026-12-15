@@ -104,7 +104,7 @@ const scene = `
   <path d="M299 74V55H310M490 55H501V74M299 281V299H310M490 299H501V281"
     stroke="#ffc93c" opacity=".55" fill="none" stroke-width="1.2" />
   <text x="42" y="354" font-size="9" fill="#999b94" font-family="monospace">ALIGN / SCAN / TRANSFORM / EXPORT</text>
-  <text x="758" y="354" text-anchor="end" font-size="9" fill="#999b94" font-family="monospace">PF-03 · DEMO</text>
+  <text x="758" y="354" text-anchor="end" font-size="9" fill="#999b94" font-family="monospace">RX-03 · DEMO</text>
 </svg>`;
 
 export function mountLaser() {
