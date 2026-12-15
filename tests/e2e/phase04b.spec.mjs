@@ -67,6 +67,7 @@ test.describe('REVIX Phase 04B Signatures & PDF Forms E2E', () => {
     await uploadPdfAndOpenSignFill(page, 'draw-sig.pdf', buf);
 
     const pad = page.locator('#sig-draw-canvas');
+    await pad.scrollIntoViewIfNeeded();
     const box = await pad.boundingBox();
     await page.mouse.move(box.x + 30, box.y + 40);
     await page.mouse.down();

@@ -1,4 +1,7 @@
 import { mountLaser } from './animation.js';
+import { ImageDocumentSession } from './image/document.js';
+import { IMAGE_LIMITS } from './image/limits.js';
+import { createImageWorkspaceController } from './image/workspace-ui.js';
 import { createAnnotationController } from './pdf/annotations/panel-ui.js';
 import { createCustomizationController } from './pdf/customization/customize-ui.js';
 import { createContentEditorController } from './pdf/editor/editor-ui.js';
@@ -50,6 +53,7 @@ Your files are not uploaded by this application.
 `;
 
 const pdfSession = new PdfWorkspaceSession();
+const imageSession = new ImageDocumentSession();
 let current = { kind: 'text', name: 'Sample report.txt', text: SAMPLE_TEXT };
 let objectUrl = null;
 let zoom = 100;
@@ -63,6 +67,15 @@ let pdfTextLayerEl = null;
 const content = $('#editor-content');
 const thumbnailsEl = $('#pdf-thumbnails');
 const editorScroll = $('#editor-scroll');
+
+const imageController = createImageWorkspaceController({
+  session: imageSession,
+  getContentEl: () => content,
+  getScrollEl: () => editorScroll,
+  setStatus: (msg) => setStatus(msg),
+  syncChrome: () => syncWorkspaceChrome(),
+  downloadBlob: (blob, name) => downloadBlob(blob, name),
+});
 
 function setStatus(message) {
   statusGeneration++;
@@ -333,6 +346,7 @@ function syncWorkspaceChrome() {
   const isImage = current.kind === 'image';
   const isText = current.kind === 'text';
   const pdfReady = isPdf && pdfSession.isLoaded && !isOpeningPdf;
+  const imageReady = isImage && imageSession.isLoaded;
   const isOrganizer = pdfReady && pdfSession.viewMode === 'organizer';
   const isEditing = pdfReady && !isOrganizer && pdfSession.editMode;
   const isAnnotating = pdfReady && !isOrganizer && pdfSession.annotateMode;
@@ -351,7 +365,7 @@ function syncWorkspaceChrome() {
   $('#editor-mode').textContent = isText
     ? 'TEXT EDITOR'
     : isImage
-      ? 'IMAGE PREVIEW'
+      ? 'IMAGE EDITOR'
       : isOrganizer
         ? 'PAGE ORGANIZER'
         : isEditing
@@ -366,7 +380,7 @@ function syncWorkspaceChrome() {
                   ? 'SIGN & FILL'
                   : 'PDF VIEWER';
 
-  $('#rotate').disabled = !isImage;
+  $('#rotate').disabled = !imageReady;
   $('#pdf-rotate-preview').disabled = !pdfReady || isOrganizer;
   $('#pdf-rotate-page').disabled = !pdfReady || isOrganizer;
   $('#pdf-organize-toggle').disabled = !pdfReady;
@@ -380,7 +394,11 @@ function syncWorkspaceChrome() {
   $('#pdf-mode-crop').setAttribute('aria-pressed', String(isGeometry));
   $('#pdf-mode-customize').setAttribute('aria-pressed', String(isCustomizing));
   $('#pdf-mode-sign').setAttribute('aria-pressed', String(isSigning));
-  $('#export').disabled = isPdf && !pdfReady;
+  $('#export').disabled = (isPdf && !pdfReady) || (isImage && !imageReady);
+
+  $('#image-toolbar').hidden = !imageReady;
+  $('#image-sidebar').hidden = !imageReady;
+  $('#inspector-image').hidden = !imageReady;
 
   $('#pdf-nav').hidden = !pdfReady || isOrganizer;
   $('#pdf-edit-toolbar').hidden = !isEditing;
@@ -402,15 +420,22 @@ function syncWorkspaceChrome() {
   thumbnailsEl.hidden = !pdfReady || isOrganizer;
   $('#editor-viewer-body').hidden = isOrganizer;
   $('#editor-viewer-body').dataset.pdfReady = pdfReady ? 'true' : 'false';
+  $('#editor-viewer-body').dataset.imageReady = imageReady ? 'true' : 'false';
   $('#pdf-organizer').hidden = !isOrganizer;
   $('#inspector-pdf').hidden = !pdfReady;
 
   if (!isPdf) {
-    $('#zoom-in').disabled = false;
-    $('#zoom-out').disabled = false;
-    $('#file-info').textContent = isText
-      ? 'Editable text · Local session'
-      : 'Local image preview';
+    if (isImage && imageReady) {
+      const unsaved = imageSession.hasUnsavedChanges ? ' · Unsaved changes' : '';
+      $('#file-info').textContent =
+        `Image · ${imageSession.width}×${imageSession.height} px${unsaved}`;
+    } else {
+      $('#zoom-in').disabled = false;
+      $('#zoom-out').disabled = false;
+      $('#file-info').textContent = isText
+        ? 'Editable text · Local session'
+        : 'Local image editor';
+    }
   }
 }
 
@@ -421,8 +446,10 @@ function downloadBlob(blob, name) {
   link.download = name;
   document.body.append(link);
   link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => {
+    link.remove();
+    URL.revokeObjectURL(url);
+  }, 2000);
 }
 
 function confirmDiscardUnsaved(message) {
@@ -640,6 +667,7 @@ function drawTextOrImage() {
   content.replaceChildren();
   clearPdfCanvas();
   thumbnailsEl.replaceChildren();
+  imageController.unmountStage();
   syncWorkspaceChrome();
 
   if (current.kind === 'text') {
@@ -653,20 +681,17 @@ function drawTextOrImage() {
       setStatus('Unsaved changes');
     });
     content.append(editor);
-  } else if (current.kind === 'image') {
-    const image = document.createElement('img');
-    image.className = 'image-preview';
-    image.alt = 'Local image preview';
-    image.src = objectUrl;
-    image.style.transform = `rotate(${imageRotation}deg)`;
-    content.append(image);
+    setTextOrImageZoom(100);
+  } else if (current.kind === 'image' && imageSession.isLoaded) {
+    imageController.mountStage();
+    syncWorkspaceChrome();
   }
-
-  setTextOrImageZoom(100);
 }
 
 async function openPdfFile(file, token) {
   isOpeningPdf = true;
+  imageController.unmountStage();
+  imageSession.close();
   await pdfSession.close();
   revokeObjectUrl();
   current = { kind: 'pdf', file, name: file.name, text: '' };
@@ -748,6 +773,14 @@ async function runOpenFile(file, token) {
       return;
     }
   }
+  if (current.kind === 'image' && imageSession.hasUnsavedChanges) {
+    const ok = await confirmDiscardUnsaved(
+      'You have unsaved image changes. Discard them and open the new file?',
+    );
+    if (!ok || token !== generation) {
+      return;
+    }
+  }
   const ext = file.name.split('.').pop().toLowerCase();
   const kind = ['txt', 'md', 'csv', 'json'].includes(ext)
     ? 'text'
@@ -784,23 +817,40 @@ async function runOpenFile(file, token) {
   }
 
   try {
-    const text = kind === 'text' ? await file.text() : '';
+    if (kind === 'image') {
+      await pdfSession.close();
+      revokeObjectUrl();
+      imageController.unmountStage();
+      current = { kind: 'image', file, name: file.name, text: '' };
+      syncWorkspaceChrome();
+      setStatus('Loading image…');
+      const summary = await imageSession.openFromFile(file);
+      if (token !== generation || !summary) {
+        return;
+      }
+      drawTextOrImage();
+      setStatus(`Opened locally · ${summary.width}×${summary.height} px`);
+      return;
+    }
+    const text = await file.text();
     if (token !== generation) {
       return;
     }
     await pdfSession.close();
+    imageController.unmountStage();
+    imageSession.close();
     revokeObjectUrl();
     imageRotation = 0;
     current = { kind, file, name: file.name, text };
-    if (kind === 'image') {
-      const mime = { jpg: 'image/jpeg', jpeg: 'image/jpeg' }[ext] || `image/${ext}`;
-      objectUrl = URL.createObjectURL(new Blob([file], { type: mime }));
-    }
     drawTextOrImage();
     setStatus('Opened locally');
-  } catch {
+  } catch (error) {
     if (token === generation) {
-      setStatus('Unable to read this file');
+      if (kind === 'image') {
+        imageSession.close();
+        syncWorkspaceChrome();
+      }
+      setStatus(error?.message || 'Unable to read this file');
     }
   }
 }
@@ -815,38 +865,11 @@ async function exportFile() {
     return;
   }
 
-  if (current.kind === 'image') {
+  if (current.kind === 'image' && imageSession.isLoaded) {
     try {
-      const image = content.querySelector('img');
-      if (!(image.complete && image.naturalWidth > 0)) {
-        await image.decode();
-      }
-      const w = image.naturalWidth;
-      const h = image.naturalHeight;
-      if (w * h > 25_000_000) {
-        setStatus('Image export limit: 25 megapixels');
-        return;
-      }
-      const canvas = document.createElement('canvas');
-      const swap = imageRotation % 180 !== 0;
-      canvas.width = swap ? h : w;
-      canvas.height = swap ? w : h;
-      const ctx = canvas.getContext('2d');
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate((imageRotation * Math.PI) / 180);
-      ctx.drawImage(image, -w / 2, -h / 2);
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) {
-        setStatus('Image export failed');
-        return;
-      }
-      downloadBlob(
-        blob,
-        sanitizeFilename(current.name.replace(/\.[^.]+$/, '') + '-edited', '.png'),
-      );
-      setStatus('PNG exported');
-    } catch {
-      setStatus('Unable to export this image');
+      await imageController.handleExport();
+    } catch (error) {
+      setStatus(error?.message || 'Unable to export this image');
     }
     return;
   }
@@ -899,8 +922,18 @@ $('#sample').addEventListener('click', async () => {
       return;
     }
   }
+  if (current.kind === 'image' && imageSession.hasUnsavedChanges) {
+    const ok = await confirmDiscardUnsaved(
+      'You have unsaved image changes. Discard them and restore the sample document?',
+    );
+    if (!ok) {
+      return;
+    }
+  }
   const token = ++generation;
   await pdfSession.close();
+  imageController.unmountStage();
+  imageSession.close();
   if (token !== generation) {
     return;
   }
@@ -916,15 +949,14 @@ $('#select-tool').addEventListener('click', () => {
 });
 
 $('#rotate').addEventListener('click', () => {
-  if (current.kind !== 'image') {
+  if (current.kind !== 'image' || !imageSession.isLoaded) {
     return;
   }
-  imageRotation = (imageRotation + 90) % 360;
-  const img = content.querySelector('img');
-  if (img) {
-    img.style.transform = `rotate(${imageRotation}deg)`;
-  }
-  setStatus(`Rotation: ${imageRotation}°`);
+  imageSession.rotate90('right');
+  imageController.scheduleRender();
+  imageController.syncAllPanels();
+  syncWorkspaceChrome();
+  setStatus(`Rotated 90° right (${imageSession.width}×${imageSession.height})`);
 });
 
 $('#pdf-rotate-preview').addEventListener('click', async () => {
@@ -1347,6 +1379,12 @@ $('#zoom-in').addEventListener('click', async () => {
     await renderPdfPage();
     return;
   }
+  if (current.kind === 'image' && imageSession.isLoaded) {
+    imageController.setZoomPercent(
+      imageController.getZoomPercent() + IMAGE_LIMITS.zoomStepPercent,
+    );
+    return;
+  }
   setTextOrImageZoom(zoom + 10);
 });
 
@@ -1357,6 +1395,12 @@ $('#zoom-out').addEventListener('click', async () => {
     );
     $('#zoom-value').textContent = `${next}%`;
     await renderPdfPage();
+    return;
+  }
+  if (current.kind === 'image' && imageSession.isLoaded) {
+    imageController.setZoomPercent(
+      imageController.getZoomPercent() - IMAGE_LIMITS.zoomStepPercent,
+    );
     return;
   }
   setTextOrImageZoom(zoom - 10);
@@ -1395,6 +1439,8 @@ $('#theme').addEventListener('click', () => {
 window.addEventListener('pagehide', () => {
   revokeObjectUrl();
   clearPdfCanvas();
+  imageController.unmountStage();
+  imageSession.close();
   pdfSession.close().catch(() => {});
 });
 

@@ -38,6 +38,14 @@ function resolveStaticTarget(urlPathname) {
   if (cleanPath === '/pdfjs/pdf.worker.min.mjs') {
     return resolve(rootDir, 'node_modules/pdfjs-dist/build/pdf.worker.min.mjs');
   }
+  if (cleanPath.startsWith('/webp/')) {
+    const relative = cleanPath.slice('/webp/'.length);
+    const webpRoot = resolve(rootDir, 'node_modules/@jsquash/webp/codec/enc');
+    const target = resolve(webpRoot, relative);
+    if (target.startsWith(webpRoot + sep)) {
+      return target;
+    }
+  }
   if (cleanPath.startsWith('/pdfjs/')) {
     const relative = cleanPath.slice('/pdfjs/'.length);
     const pdfjsRoot = resolve(rootDir, 'node_modules/pdfjs-dist');
@@ -111,12 +119,23 @@ function revixStaticAssets() {
           { recursive: true },
         );
       }
+      const webpDest = resolve(outDir, 'webp');
+      await mkdir(webpDest, { recursive: true });
+      for (const wasmFile of ['webp_enc.wasm', 'webp_enc_simd.wasm']) {
+        await cp(
+          resolve(rootDir, 'node_modules/@jsquash/webp/codec/enc', wasmFile),
+          resolve(webpDest, wasmFile),
+        );
+      }
     },
   };
 }
 
 export default defineConfig({
   base: './',
+  optimizeDeps: {
+    exclude: ['@jsquash/webp'],
+  },
   plugins: [revixStaticAssets()],
   build: {
     outDir: 'dist',

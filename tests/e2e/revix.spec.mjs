@@ -109,21 +109,51 @@ test.describe('REVIX Phase 02A E2E', () => {
     await page.locator('#sample').click();
     await expect(page.locator('#editor-status')).toHaveText('Sample restored');
 
+    const rectPng = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 8;
+      c.height = 4;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffc93c';
+      ctx.fillRect(0, 0, 8, 4);
+      return c.toDataURL('image/png');
+    });
     await uploadBuffer(
       page,
       'tiny.png',
       'image/png',
-      Buffer.from(TINY_PNG_BASE64, 'base64'),
+      Buffer.from(rectPng.split(',')[1], 'base64'),
     );
-    await expect(page.locator('.image-preview')).toBeVisible();
+    await expect(
+      page.locator('#editor-viewer-body[data-image-ready="true"]'),
+    ).toBeVisible();
+    await expect(page.locator('#image-canvas')).toBeVisible();
+    await expect(page.locator('#img-prop-dimensions')).toHaveText('8 × 4 px');
+
     await page.locator('#rotate').click();
-    await expect(page.locator('#editor-status')).toHaveText('Rotation: 90°');
+    await expect(page.locator('#img-prop-dimensions')).toHaveText('4 × 8 px');
+
+    await page.locator('#export').click();
+    const dlLink = page.locator('#img-export-download');
+    await expect(page.locator('#img-export-ready-panel')).toHaveAttribute(
+      'data-export-state',
+      'READY',
+    );
+    await expect(dlLink).toBeVisible();
+    await expect(dlLink).toHaveAttribute('href', /^blob:/);
 
     const [imgDownload] = await Promise.all([
       page.waitForEvent('download'),
-      page.locator('#export').click(),
+      dlLink.click(),
     ]);
     expect(imgDownload.suggestedFilename()).toBe('tiny-edited.png');
+    const stream = await imgDownload.createReadStream();
+    const chunks = [];
+    for await (const ch of stream) chunks.push(ch);
+    const outBytes = Buffer.concat(chunks);
+    expect(outBytes.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+    expect(outBytes.readUInt32BE(16)).toBe(4);
+    expect(outBytes.readUInt32BE(20)).toBe(8);
   });
 
   test('single-page, multi-page, navigation, thumbnails, zoom, fit, and mixed sizes', async ({

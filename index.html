@@ -731,6 +731,145 @@
                   </button>
                 </div>
               </div>
+              <div class="image-toolbar" hidden="" id="image-toolbar">
+                <div class="organizer-group">
+                  <button
+                    aria-pressed="true"
+                    class="subtle compact-btn"
+                    data-img-tool="select"
+                    type="button"
+                  >
+                    Select
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="pan"
+                    type="button"
+                  >
+                    Pan
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="crop"
+                    type="button"
+                  >
+                    Crop
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="brush"
+                    type="button"
+                  >
+                    Brush
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="pencil"
+                    type="button"
+                  >
+                    Pencil
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="highlighter"
+                    type="button"
+                  >
+                    Highlighter
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="eraser"
+                    type="button"
+                  >
+                    Eraser
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="text"
+                    type="button"
+                  >
+                    Text
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="rect"
+                    type="button"
+                  >
+                    Shape
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="select-rect"
+                    type="button"
+                  >
+                    Marquee
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    data-img-tool="select-freeform"
+                    type="button"
+                  >
+                    Lasso
+                  </button>
+                </div>
+                <div class="organizer-group">
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="img-undo"
+                    type="button"
+                  >
+                    ↶ Undo
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="img-redo"
+                    type="button"
+                  >
+                    ↷ Redo
+                  </button>
+                  <button class="subtle compact-btn" id="img-rotate-left" type="button">
+                    ⟲ 90°
+                  </button>
+                  <button class="subtle compact-btn" id="img-rotate-right" type="button">
+                    ⟳ 90°
+                  </button>
+                  <button class="subtle compact-btn" id="img-flip-h" type="button">
+                    Flip H
+                  </button>
+                  <button class="subtle compact-btn" id="img-flip-v" type="button">
+                    Flip V
+                  </button>
+                  <button class="subtle compact-btn" id="img-fit" type="button">
+                    Fit
+                  </button>
+                  <button class="subtle compact-btn" id="img-actual" type="button">
+                    100%
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="img-compare"
+                    type="button"
+                  >
+                    Compare
+                  </button>
+                  <button class="subtle compact-btn" id="img-reset" type="button">
+                    Reset
+                  </button>
+                </div>
+              </div>
               <div class="editor-body" id="editor-viewer-body">
                 <aside
                   aria-label="Page thumbnails"
@@ -1769,6 +1908,673 @@
                     </small>
                   </div>
                 </aside>
+                <aside
+                  aria-label="Image studio"
+                  class="image-sidebar"
+                  hidden=""
+                  id="image-sidebar"
+                >
+                  <div class="img-tab-bar" role="tablist">
+                    <button
+                      aria-pressed="true"
+                      class="subtle compact-btn"
+                      data-img-tab="geometry"
+                      type="button"
+                    >
+                      Geom
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      data-img-tab="adjust"
+                      type="button"
+                    >
+                      Adjust
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      data-img-tab="filters"
+                      type="button"
+                    >
+                      Filters
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      data-img-tab="draw"
+                      type="button"
+                    >
+                      Draw
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      data-img-tab="objects"
+                      type="button"
+                    >
+                      Objects
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      data-img-tab="layers"
+                      type="button"
+                    >
+                      Layers
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      data-img-tab="selection"
+                      type="button"
+                    >
+                      Select
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn"
+                      data-img-tab="export"
+                      type="button"
+                    >
+                      Export
+                    </button>
+                  </div>
+                  <div class="img-panel" data-img-panel="geometry">
+                    <div class="sidebar-label">CROP</div>
+                    <label class="img-field"
+                      ><span>Aspect</span>
+                      <select id="img-crop-preset">
+                        <option value="free">Free</option>
+                        <option value="original">Original</option>
+                        <option value="1:1">1:1</option>
+                        <option value="4:3">4:3</option>
+                        <option value="3:2">3:2</option>
+                        <option value="16:9">16:9</option>
+                        <option value="9:16">9:16</option>
+                        <option value="custom">Custom</option>
+                      </select>
+                    </label>
+                    <input
+                      aria-label="Custom aspect ratio"
+                      hidden=""
+                      id="img-crop-custom"
+                      placeholder="1.5"
+                      step="0.05"
+                      type="number"
+                      value="1.5"
+                    />
+                    <div class="prop-grid">
+                      <label
+                        ><span>X</span
+                        ><input id="img-crop-x" min="0" type="number" value="0"
+                      /></label>
+                      <label
+                        ><span>Y</span
+                        ><input id="img-crop-y" min="0" type="number" value="0"
+                      /></label>
+                      <label
+                        ><span>W</span
+                        ><input id="img-crop-w" min="1" type="number" value="100"
+                      /></label>
+                      <label
+                        ><span>H</span
+                        ><input id="img-crop-h" min="1" type="number" value="100"
+                      /></label>
+                    </div>
+                    <div class="img-btn-row">
+                      <button
+                        class="primary compact-btn"
+                        id="img-crop-apply"
+                        type="button"
+                      >
+                        Apply Crop
+                      </button>
+                      <button
+                        class="secondary compact-btn"
+                        id="img-crop-cancel"
+                        type="button"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                    <div class="sidebar-label">RESIZE</div>
+                    <div class="prop-grid">
+                      <label
+                        ><span>Mode</span>
+                        <select id="img-resize-mode">
+                          <option value="scale">Scale image</option>
+                          <option value="canvas">Resize canvas</option>
+                        </select>
+                      </label>
+                      <label
+                        ><span>Unit</span>
+                        <select id="img-resize-unit">
+                          <option value="pixels">Pixels</option>
+                          <option value="percent">Percent</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="prop-grid" id="img-resize-px-wrap">
+                      <label
+                        ><span>Width</span><input id="img-resize-w" min="1" type="number"
+                      /></label>
+                      <label
+                        ><span>Height</span
+                        ><input id="img-resize-h" min="1" type="number"
+                      /></label>
+                    </div>
+                    <div hidden="" id="img-resize-pct-wrap">
+                      <label class="img-field"
+                        ><span>Percent (%)</span
+                        ><input id="img-resize-pct" min="1" type="number" value="100"
+                      /></label>
+                    </div>
+                    <label class="img-check"
+                      ><input checked="" id="img-resize-lock" type="checkbox" /> Lock
+                      aspect ratio</label
+                    >
+                    <button
+                      class="primary compact-btn"
+                      id="img-resize-apply"
+                      type="button"
+                    >
+                      Apply Resize
+                    </button>
+                    <div class="sidebar-label">ROTATE</div>
+                    <div class="img-btn-row">
+                      <input
+                        aria-label="Rotation angle degrees"
+                        id="img-rotate-arb"
+                        max="180"
+                        min="-180"
+                        step="1"
+                        type="number"
+                        value="0"
+                      />
+                      <button
+                        class="secondary compact-btn"
+                        id="img-rotate-arb-apply"
+                        type="button"
+                      >
+                        Apply °
+                      </button>
+                    </div>
+                  </div>
+                  <div class="img-panel" data-img-panel="adjust" hidden="">
+                    <div class="sidebar-label">ADJUSTMENTS</div>
+                    <div class="img-adj-row">
+                      <label for="img-adj-brightness">Brightness</label
+                      ><input
+                        id="img-adj-brightness"
+                        max="100"
+                        min="-100"
+                        type="range"
+                        value="0"
+                      /><input
+                        aria-label="Brightness value"
+                        id="img-adj-brightness-num"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                      />
+                    </div>
+                    <div class="img-adj-row">
+                      <label for="img-adj-contrast">Contrast</label
+                      ><input
+                        id="img-adj-contrast"
+                        max="100"
+                        min="-100"
+                        type="range"
+                        value="0"
+                      /><input
+                        aria-label="Contrast value"
+                        id="img-adj-contrast-num"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                      />
+                    </div>
+                    <div class="img-adj-row">
+                      <label for="img-adj-saturation">Saturation</label
+                      ><input
+                        id="img-adj-saturation"
+                        max="100"
+                        min="-100"
+                        type="range"
+                        value="0"
+                      /><input
+                        aria-label="Saturation value"
+                        id="img-adj-saturation-num"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                      />
+                    </div>
+                    <div class="img-adj-row">
+                      <label for="img-adj-exposure">Exposure</label
+                      ><input
+                        id="img-adj-exposure"
+                        max="100"
+                        min="-100"
+                        type="range"
+                        value="0"
+                      /><input
+                        aria-label="Exposure value"
+                        id="img-adj-exposure-num"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                      />
+                    </div>
+                    <div class="img-adj-row">
+                      <label for="img-adj-temperature">Temperature</label
+                      ><input
+                        id="img-adj-temperature"
+                        max="100"
+                        min="-100"
+                        type="range"
+                        value="0"
+                      /><input
+                        aria-label="Temperature value"
+                        id="img-adj-temperature-num"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                      />
+                    </div>
+                    <div class="img-adj-row">
+                      <label for="img-adj-gamma">Gamma</label
+                      ><input
+                        id="img-adj-gamma"
+                        max="3"
+                        min="0.2"
+                        step="0.05"
+                        type="range"
+                        value="1"
+                      /><input
+                        aria-label="Gamma value"
+                        id="img-adj-gamma-num"
+                        max="3"
+                        min="0.2"
+                        step="0.05"
+                        type="number"
+                        value="1"
+                      />
+                    </div>
+                    <div class="img-adj-row">
+                      <label for="img-adj-highlights">Highlights</label
+                      ><input
+                        id="img-adj-highlights"
+                        max="100"
+                        min="-100"
+                        type="range"
+                        value="0"
+                      /><input
+                        aria-label="Highlights value"
+                        id="img-adj-highlights-num"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                      />
+                    </div>
+                    <div class="img-adj-row">
+                      <label for="img-adj-shadows">Shadows</label
+                      ><input
+                        id="img-adj-shadows"
+                        max="100"
+                        min="-100"
+                        type="range"
+                        value="0"
+                      /><input
+                        aria-label="Shadows value"
+                        id="img-adj-shadows-num"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                      />
+                    </div>
+                    <button
+                      class="secondary compact-btn"
+                      id="img-adj-reset"
+                      type="button"
+                    >
+                      Reset Adjustments
+                    </button>
+                  </div>
+                  <div class="img-panel" data-img-panel="filters" hidden="">
+                    <div class="sidebar-label">ADD FILTER</div>
+                    <div class="img-btn-row">
+                      <button
+                        class="subtle compact-btn"
+                        data-img-add-filter="grayscale"
+                        type="button"
+                      >
+                        Grayscale
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-img-add-filter="sepia"
+                        type="button"
+                      >
+                        Sepia
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-img-add-filter="invert"
+                        type="button"
+                      >
+                        Invert
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-img-add-filter="blur"
+                        type="button"
+                      >
+                        Blur
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        data-img-add-filter="sharpen"
+                        type="button"
+                      >
+                        Sharpen
+                      </button>
+                    </div>
+                    <ul class="img-list" id="img-filter-list"></ul>
+                  </div>
+                  <div class="img-panel" data-img-panel="draw" hidden="">
+                    <div class="sidebar-label">DRAWING</div>
+                    <label class="img-field"
+                      ><span>Color</span
+                      ><input id="img-draw-color" type="color" value="#ffc93c"
+                    /></label>
+                    <label class="img-field"
+                      ><span>Width</span
+                      ><input
+                        id="img-draw-width"
+                        max="120"
+                        min="1"
+                        type="number"
+                        value="6"
+                    /></label>
+                    <label class="img-field"
+                      ><span>Opacity (%)</span
+                      ><input
+                        id="img-draw-opacity"
+                        max="100"
+                        min="5"
+                        type="range"
+                        value="100"
+                    /></label>
+                    <p class="img-note">
+                      Strokes draw on an independent transparent layer. Eraser removes
+                      strokes without altering the original source.
+                    </p>
+                  </div>
+                  <div class="img-panel" data-img-panel="objects" hidden="">
+                    <div class="sidebar-label">ADD OBJECT</div>
+                    <div class="img-btn-row">
+                      <button
+                        class="subtle compact-btn"
+                        id="img-add-text-btn"
+                        type="button"
+                      >
+                        + Text
+                      </button>
+                      <select aria-label="Shape kind" id="img-shape-kind">
+                        <option value="rect">Rectangle</option>
+                        <option value="rounded-rect">Rounded</option>
+                        <option value="ellipse">Ellipse</option>
+                        <option value="line">Line</option>
+                        <option value="arrow">Arrow</option>
+                      </select>
+                      <button
+                        class="subtle compact-btn"
+                        id="img-add-shape-btn"
+                        type="button"
+                      >
+                        + Shape
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        id="img-add-overlay-btn"
+                        type="button"
+                      >
+                        + Image
+                      </button>
+                    </div>
+                    <p class="img-note" id="img-obj-empty">
+                      Select an object on the canvas to edit its properties.
+                    </p>
+                    <div hidden="" id="img-obj-props">
+                      <div id="img-obj-text-wrap">
+                        <label class="img-field"
+                          ><span>Text</span><input id="img-obj-text" type="text"
+                        /></label>
+                        <label class="img-field"
+                          ><span>Font</span>
+                          <select id="img-obj-font">
+                            <option value="system-ui, -apple-system, sans-serif">
+                              System Sans
+                            </option>
+                            <option value="Georgia, serif">Georgia Serif</option>
+                            <option value='"Courier New", monospace'>Courier Mono</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                          </select>
+                        </label>
+                        <label class="img-field"
+                          ><span>Size</span
+                          ><input
+                            id="img-obj-font-size"
+                            max="240"
+                            min="8"
+                            type="number"
+                            value="28"
+                        /></label>
+                        <label class="img-field"
+                          ><span>Color</span
+                          ><input id="img-obj-color" type="color" value="#ffffff"
+                        /></label>
+                      </div>
+                      <label class="img-field"
+                        ><span>Opacity (%)</span
+                        ><input
+                          id="img-obj-opacity"
+                          max="100"
+                          min="0"
+                          type="number"
+                          value="100"
+                      /></label>
+                      <label class="img-field"
+                        ><span>Rotation (°)</span
+                        ><input
+                          id="img-obj-rotation"
+                          max="360"
+                          min="0"
+                          type="number"
+                          value="0"
+                      /></label>
+                      <div class="img-btn-row">
+                        <button
+                          class="subtle compact-btn"
+                          id="img-obj-duplicate"
+                          type="button"
+                        >
+                          Duplicate
+                        </button>
+                        <button
+                          class="subtle compact-btn"
+                          id="img-obj-delete"
+                          type="button"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="img-panel" data-img-panel="layers" hidden="">
+                    <div class="sidebar-label">LAYERS</div>
+                    <div class="img-btn-row">
+                      <button
+                        class="subtle compact-btn"
+                        id="img-layer-add-draw"
+                        type="button"
+                      >
+                        + Draw Layer
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        id="img-layer-add-raster"
+                        type="button"
+                      >
+                        + Raster Layer
+                      </button>
+                    </div>
+                    <div class="img-btn-row">
+                      <input
+                        aria-label="Rename active layer"
+                        id="img-layer-rename"
+                        placeholder="Layer name"
+                        type="text"
+                      />
+                      <button
+                        class="subtle compact-btn"
+                        id="img-layer-rename-btn"
+                        type="button"
+                      >
+                        Rename
+                      </button>
+                    </div>
+                    <label class="img-field"
+                      ><span>Opacity (%)</span
+                      ><input
+                        id="img-layer-opacity"
+                        max="100"
+                        min="0"
+                        type="range"
+                        value="100"
+                    /></label>
+                    <ul class="img-list" id="img-layer-list"></ul>
+                  </div>
+                  <div class="img-panel" data-img-panel="selection" hidden="">
+                    <div class="sidebar-label">SELECTION</div>
+                    <div class="img-btn-row">
+                      <button
+                        class="subtle compact-btn"
+                        id="img-sel-invert"
+                        type="button"
+                      >
+                        Invert
+                      </button>
+                      <button class="subtle compact-btn" id="img-sel-clear" type="button">
+                        Clear
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        id="img-sel-delete"
+                        type="button"
+                      >
+                        Delete Pixels
+                      </button>
+                      <button class="subtle compact-btn" id="img-sel-copy" type="button">
+                        Copy to Layer
+                      </button>
+                    </div>
+                    <p class="img-note">
+                      Use Marquee or Lasso in the toolbar to select a region on an
+                      unlocked raster layer.
+                    </p>
+                  </div>
+                  <div class="img-panel" data-img-panel="export" hidden="">
+                    <div class="sidebar-label">EXPORT IMAGE</div>
+                    <label class="img-field"
+                      ><span>Filename</span><input id="img-export-filename" type="text"
+                    /></label>
+                    <label class="img-field"
+                      ><span>Format</span>
+                      <select id="img-export-format">
+                        <option value="png">PNG (Lossless + Alpha)</option>
+                        <option value="jpeg">JPEG (Flat Background)</option>
+                        <option value="webp">WebP (Alpha)</option>
+                      </select>
+                    </label>
+                    <label class="img-field"
+                      ><span>Quality (%)</span
+                      ><input
+                        id="img-export-quality"
+                        max="100"
+                        min="10"
+                        type="number"
+                        value="92"
+                    /></label>
+                    <div class="prop-grid">
+                      <label
+                        ><span>Out W</span
+                        ><input
+                          id="img-export-w"
+                          min="1"
+                          placeholder="Auto"
+                          type="number"
+                      /></label>
+                      <label
+                        ><span>Out H</span
+                        ><input
+                          id="img-export-h"
+                          min="1"
+                          placeholder="Auto"
+                          type="number"
+                      /></label>
+                    </div>
+                    <label class="img-field"
+                      ><span>JPEG BG</span
+                      ><input id="img-export-bg" type="color" value="#ffffff"
+                    /></label>
+                    <p class="img-note">
+                      Exports a flattened raster image at document resolution.
+                    </p>
+                    <button class="primary compact-btn" id="img-export-btn" type="button">
+                      Export Image
+                    </button>
+                    <div
+                      aria-label="Prepared image export"
+                      class="img-export-ready"
+                      hidden=""
+                      id="img-export-ready-panel"
+                      role="region"
+                    >
+                      <div class="img-export-ready-status" id="img-export-state-label">
+                        Preparing image…
+                      </div>
+                      <div class="img-export-ready-meta" id="img-export-meta"></div>
+                      <div class="img-btn-row">
+                        <a
+                          class="primary compact-btn img-download-link"
+                          download=""
+                          hidden=""
+                          href="#"
+                          id="img-export-download"
+                        >
+                          Download image
+                        </a>
+                        <button
+                          class="secondary compact-btn"
+                          id="img-export-cancel"
+                          type="button"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </aside>
               </div>
               <div class="pdf-organizer" hidden="" id="pdf-organizer">
                 <div class="organizer-toolbar">
@@ -1880,6 +2686,16 @@
                 <dt>Metadata</dt>
                 <dd id="property-metadata">—</dd>
               </dl>
+              <dl class="inspector-pdf" hidden="" id="inspector-image">
+                <dt>Dimensions</dt>
+                <dd id="img-prop-dimensions">—</dd>
+                <dt>Original</dt>
+                <dd id="img-prop-original">—</dd>
+                <dt>Active layer</dt>
+                <dd id="img-prop-layer">—</dd>
+                <dt>Unsaved</dt>
+                <dd id="img-prop-unsaved">No</dd>
+              </dl>
               <div class="sidebar-label">SESSION</div>
               <p>Changes are kept in memory until you export or leave this page.</p>
             </aside>
@@ -1897,6 +2713,12 @@
           accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
           hidden=""
           id="editor-image-input"
+          type="file"
+        />
+        <input
+          accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,image/png,image/jpeg,image/webp,image/gif,image/bmp"
+          hidden=""
+          id="img-overlay-input"
           type="file"
         />
         <dialog aria-labelledby="confirm-title" class="pf-dialog" id="dialog-confirm">

@@ -442,6 +442,7 @@ export function createSignFillController({
       drawCanvas.addEventListener('pointerdown', (ev) => {
         if (ev.button !== 0) return;
         const r = drawCanvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
         const pt = {
           x: ((ev.clientX - r.left) / r.width) * drawCanvas.width,
           y: ((ev.clientY - r.top) / r.height) * drawCanvas.height,
@@ -451,12 +452,17 @@ export function createSignFillController({
           strokeWidth: Number($('#sig-draw-width').value || 2.5),
           points: [pt],
         };
-        drawCanvas.setPointerCapture(ev.pointerId);
+        try {
+          drawCanvas.setPointerCapture(ev.pointerId);
+        } catch {
+          // ignore if pointer capture is unavailable
+        }
         redrawPad();
       });
       drawCanvas.addEventListener('pointermove', (ev) => {
         if (!currentStroke) return;
         const r = drawCanvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
         const pt = {
           x: ((ev.clientX - r.left) / r.width) * drawCanvas.width,
           y: ((ev.clientY - r.top) / r.height) * drawCanvas.height,

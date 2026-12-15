@@ -1,6 +1,6 @@
 # REVIX
 
-Privacy-first file editor and local PDF workspace, previously named PAPERFORGE (v0.4.1 — Phase 01 through Phase 04B verified).
+Privacy-first file editor and local PDF workspace, previously named PAPERFORGE (v0.5.0 — Phase 01 through Phase 05 verified).
 
 ## Run locally
 
@@ -58,11 +58,15 @@ npm run preview
   - Visual electronic signatures (`src/pdf/signatures/`) supporting drawn freehand strokes (pointer capture, undo, clear, bounding box), typed Standard 14 font signatures/initials, and uploaded PNG/JPG/WebP signatures (shared image asset deduplication, optional transparent margin trimming), separated into reusable definitions and placed instances.
   - Native AcroForm detection & editing (`src/pdf/forms/`) for single-line text, multiline text, checkboxes, radio groups, dropdowns, and list boxes (multi-widget synchronization, required/read-only flags, maxLength, email/number validation, reset, XFA & cryptographic signature detection/warnings).
   - Explicit **Interactive** AcroForm export (with `updateFieldAppearances`) and **Flattened** export (blocked on XFA/signed/unsupported forms), integrated with undo/redo, geometry, and page organization.
+- **Image editing engine (Phase 05, COMPLETE — OWNER ACCEPTED)**:
+  - Modular `src/image/` engine with Canvas 2D compositing and SVG interactive overlays (`limits`, `geometry`, `adjustments`, `drawing`, `objects`, `layers`, `selection`, `history`, `renderer`, `export`, `document`, `workspace-ui`).
+  - Supports PNG, JPEG, and WebP (plus GIF/BMP decoding) with magic-byte validation, header dimension checks before decode, EXIF orientation normalization, alpha preservation, and immutable original source protection.
+  - Geometry (8-handle crop with aspect presets, pixel/percent resize vs canvas resize, 90°/arbitrary rotate, horizontal/vertical flip), non-destructive adjustments (brightness, contrast, saturation, exposure, temperature, gamma, highlights, shadows), filter stack (grayscale, sepia, invert, bounded blur, sharpen), transparent-layer drawing (brush, pencil, highlighter, eraser), editable objects (text, shapes, image overlays), layer management, rectangular/freeform selection, bounded undo/redo history, 25%–400% zoom/pan/comparison, and flattened PNG/JPEG/WebP export with signature verification.
 
 ## Scope & security
 
 - All processing runs locally in the browser; history and assets are kept in memory only (no backend, database, accounts, telemetry, or external runtime CDNs).
-- **Verification status**: REVIX rebranding completed and owner-executed verification accepted for `v0.4.1` (`60/60` Node.js unit tests; `46/46` Chromium; `46/46` Firefox; `46/46` WebKit; `198/198` combined successful test executions across `106` unique test cases at `100%` pass rate, excluding repeated targeted stabilization runs; Prettier formatting passed; production build passed in `375ms` across `223` modules, `1,120.68 kB` minified / `381.93 kB` gzip; no dependency changes). Next milestone: **Phase 05 — Image Editing Engine**. See `docs/REBRANDING-REPORT.md`.
+- **Verification status**: REVIX Phase 01–05 **COMPLETE — OWNER ACCEPTED** (`v0.5.0`: `72/72` unit tests including `12/12` in `tests/image-editor.test.mjs`; `51/51` Chromium; `51/51` Firefox; `51/51` WebKit; `225/225` combined successful test executions across `123` unique test cases at `100%` pass rate; Prettier check passed; `npm audit` `0` vulnerabilities; Vite production build passed in `496ms` across `244` modules, `1,197.79 kB` minified / `404.39 kB` gzip plus lazy-loaded `libwebp` WASM WebP fallback). See `docs/PHASE-05-REPORT.md`.
 
 ## Deployment
 
