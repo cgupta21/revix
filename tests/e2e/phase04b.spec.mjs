@@ -56,7 +56,7 @@ async function uploadPdfAndOpenSignFill(page, name, buffer) {
   await expect(page.locator('#pdf-sign-sidebar')).toBeVisible();
 }
 
-test.describe('PaperForge Phase 04B Signatures & PDF Forms E2E', () => {
+test.describe('REVIX Phase 04B Signatures & PDF Forms E2E', () => {
   test('draw signature, undo stroke, save definition, and place on page', async ({
     page,
   }) => {

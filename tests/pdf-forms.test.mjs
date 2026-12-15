@@ -162,7 +162,7 @@ test('interactive AcroForm export, appearance generation, flattening, and blocke
   const agreeField = formStore.getFieldByName('applicant.agree');
   formStore.setFieldValue(agreeField.id, true);
 
-  // Create new PaperForge native AcroForm fields
+  // Create new REVIX native AcroForm fields
   formStore.createField({
     name: 'notes',
     type: 'multiline',

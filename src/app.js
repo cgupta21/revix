@@ -30,7 +30,7 @@ for (const node of document.querySelectorAll('[data-icon]')) {
     `aria-hidden="true">${ICONS[node.dataset.icon]}</svg>`;
 }
 
-const SAMPLE_TEXT = `PAPERFORGE / SAMPLE REPORT
+const SAMPLE_TEXT = `REVIX / SAMPLE REPORT
 
 PROJECT OVERVIEW
 

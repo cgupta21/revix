@@ -44,7 +44,7 @@ async function uploadPdfAndOpenGeometry(page, name, buffer) {
   await expect(page.locator('#pdf-crop-layer .crop-rect')).toBeVisible();
 }
 
-test.describe('PaperForge Phase 03C Cropping & Page Resizing E2E', () => {
+test.describe('REVIX Phase 03C Cropping & Page Resizing E2E', () => {
   test('interactive crop handles and numeric crop margins', async ({ page }) => {
     await page.goto('/');
     const buf = await buildGeometryPdfBuffer([

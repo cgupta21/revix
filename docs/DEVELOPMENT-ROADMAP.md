@@ -1,6 +1,6 @@
-# PAPERFORGE Development Roadmap
+# REVIX Development Roadmap
 
-_Progress: 10 of 16 milestones completed (62.5%, `v0.4.1`). Next milestone: **Phase 05 — Image Editing Engine**._
+_Progress: 10 of 16 milestones completed (62.5%, `v0.4.1`). Next milestone: **Phase 05 — Image Editing Engine**. REVIX was previously named PAPERFORGE._
 
 - **Phase 01 — Branding and UI** _(Completed & Verified)_: Forge Monogram logo, wordmarks, favicons, `#2B2D21` / `#D9DADC` / `#FFC93C` palette, responsive dark/light landing page, More Tools navigation, Precision Laser V3 animation, and local text/image editing.
 - **Phase 02A — Core PDF engine** _(Completed & Verified)_: Vite build pipeline, locally bundled `pdfjs-dist` worker/CMaps/fonts/WASM/ICCs, canvas PDF rendering, thumbnails, pagination, 25%–400% zoom, fit-width/fit-page, preview vs permanent rotation, metadata inspection, and `pdf-lib` export.

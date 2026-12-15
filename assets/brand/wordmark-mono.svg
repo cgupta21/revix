@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 128">
+  <title>REVIX wordmark</title>
+  <path
+    d="M30 112 V16 H78 L104 42 V112 Z"
+    fill="none"
+    stroke="#2B2D21"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M78 16 V42 H104"
+    fill="none"
+    stroke="#2B2D21"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M48 93 V49 H71 L82 60 L71 71 H48 M62 71 L82 93"
+    fill="none"
+    stroke="#2B2D21"
+    stroke-width="7"
+    stroke-linecap="square"
+    stroke-linejoin="round"
+  />
+  <text x="132" y="78" fill="#2B2D21" font-family="Arial, sans-serif"
+    font-size="40" font-weight="700" letter-spacing="3">REVIX</text>
+</svg>

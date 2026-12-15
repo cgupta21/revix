@@ -45,7 +45,7 @@ test('object creation, validation, and unsupported character rejection', () => {
     y: 400,
     width: 180,
     height: 40,
-    text: 'Hello PaperForge',
+    text: 'Hello REVIX',
     fontFamily: 'helvetica',
     fontSize: 16,
     bold: true,

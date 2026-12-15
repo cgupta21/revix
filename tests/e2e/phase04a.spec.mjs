@@ -38,7 +38,7 @@ async function uploadPdfAndOpenCustomize(page, name, buffer) {
   await expect(page.locator('#pdf-customize-sidebar')).toBeVisible();
 }
 
-test.describe('PaperForge Phase 04A Watermarks, Headers, Footers & Page Numbers E2E', () => {
+test.describe('REVIX Phase 04A Watermarks, Headers, Footers & Page Numbers E2E', () => {
   test('text watermark creation, styling, and live preview', async ({ page }) => {
     await page.goto('/');
     const buf = await buildSamplePdfBuffer([
@@ -127,7 +127,7 @@ test.describe('PaperForge Phase 04A Watermarks, Headers, Footers & Page Numbers 
     await uploadPdfAndOpenCustomize(page, 'header-footer.pdf', buf);
 
     await page.locator('[data-cust-tool="header"]').click();
-    await page.locator('#cust-hf-left').fill('PaperForge');
+    await page.locator('#cust-hf-left').fill('REVIX');
     await page.locator('#cust-hf-center').fill('{{filename}}');
     await page.locator('#cust-hf-right').fill('{{date}}');
     await page.locator('#cust-hf-sep-enabled').check();

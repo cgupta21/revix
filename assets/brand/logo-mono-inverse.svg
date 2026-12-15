@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 134 128">
-  <title>PaperForge — Forge Monogram</title>
+  <title>REVIX — R Monogram</title>
   <path
     d="M30 112 V16 H78 L104 42 V112 Z"
     fill="none"
@@ -15,7 +15,7 @@
     stroke-linejoin="round"
   />
   <path
-    d="M48 93 V49 H71 L82 60 L71 71 H48 M48 81 H70"
+    d="M48 93 V49 H71 L82 60 L71 71 H48 M62 71 L82 93"
     fill="none"
     stroke="#D9DADC"
     stroke-width="7"

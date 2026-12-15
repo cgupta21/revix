@@ -14,7 +14,7 @@ async function createSamplePdfBytes(pageSpecs) {
   const doc = await PDFDocument.create();
   for (const spec of pageSpecs) {
     const page = doc.addPage([spec.width, spec.height]);
-    page.drawText(spec.label || 'PaperForge Test', {
+    page.drawText(spec.label || 'REVIX Test', {
       x: 36,
       y: spec.height - 48,
       size: 14,

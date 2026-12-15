@@ -8,8 +8,8 @@ const TINY_PNG_BASE64 =
 
 async function buildPdfBuffer(pages) {
   const doc = await PDFDocument.create();
-  doc.setTitle('PaperForge Test');
-  doc.setAuthor('PaperForge QA');
+  doc.setTitle('REVIX Test');
+  doc.setAuthor('REVIX QA');
   for (const spec of pages) {
     const page = doc.addPage([spec.width, spec.height]);
     page.drawRectangle({
@@ -50,7 +50,7 @@ async function uploadBuffer(page, name, mimeType, buffer) {
   });
 }
 
-test.describe('PaperForge Phase 02A E2E', () => {
+test.describe('REVIX Phase 02A E2E', () => {
   test('preserves branding, theme toggle, laser animation, and zero external requests', async ({
     page,
   }) => {
@@ -67,6 +67,8 @@ test.describe('PaperForge Phase 02A E2E', () => {
     });
 
     await page.goto('/');
+    await expect(page).toHaveTitle(/REVIX/);
+    await expect(page.locator('.brand')).toContainText('REVIX');
     await expect(page.locator('[data-brand]')).toHaveAttribute(
       'src',
       /logo-dark\.svg|data:image\/svg\+xml/,
@@ -136,7 +138,7 @@ test.describe('PaperForge Phase 02A E2E', () => {
     await expect(page.locator('#pdf-canvas')).toBeVisible();
     await expect(page.locator('#pdf-page-total')).toHaveText('1');
     await expect(page.locator('#property-pages')).toHaveText('1');
-    await expect(page.locator('#property-metadata')).toContainText('PaperForge Test');
+    await expect(page.locator('#property-metadata')).toContainText('REVIX Test');
 
     const mixedPdf = await buildPdfBuffer([
       { width: 400, height: 600, label: 'Page 1 Portrait' },

@@ -1,6 +1,6 @@
-# PAPERFORGE
+# REVIX
 
-Privacy-first file editor and local PDF workspace (v0.4.1 — Phase 01 through Phase 04B verified).
+Privacy-first file editor and local PDF workspace, previously named PAPERFORGE (v0.4.1 — Phase 01 through Phase 04B verified).
 
 ## Run locally
 
@@ -30,7 +30,7 @@ npm run preview
 
 ## Implemented features
 
-- **Branding & landing UI (Phase 01)**: Forge Monogram logo, `#2B2D21` / `#D9DADC` / `#FFC93C` palette, dark/light themes, More Tools navigation, Precision Laser V3 animation (report, invoice, resume, editorial cover), and local text/image editing.
+- **Branding & landing UI (Phase 01, migrated to REVIX)**: REVIX R Monogram logo (formerly Forge Monogram), `#2B2D21` / `#D9DADC` / `#FFC93C` palette, dark/light themes, More Tools navigation, Precision Laser V3 animation (report, invoice, resume, editorial cover), and local text/image editing.
 - **Core PDF engine (Phase 02A)**: Local PDF.js canvas rendering, pagination, thumbnail sidebar, 25%–400% zoom, Fit width / Fit page, preview rotation, permanent page rotation, metadata & dimension inspection, and export.
 - **PDF page organization (Phase 02B)**: Dedicated Page Organizer grid with stable internal page IDs, selection modes, drag-and-drop & keyboard reordering, reverse, multi-page rotation (90°/180°/270°), duplicate, delete, insert blank/external PDF, merge PDFs, extract selected pages, and split to individual PDFs or ZIP (`fflate`).
 - **Undo, redo & document history (Phase 02C)**: In-memory `DocumentHistory` with 50-operation depth limit, 64 MiB history memory budget, redo-branch invalidation, no-op deduplication, History panel, scoped keyboard shortcuts, undoable Reset to Original, and export baseline tracking.
@@ -62,8 +62,10 @@ npm run preview
 ## Scope & security
 
 - All processing runs locally in the browser; history and assets are kept in memory only (no backend, database, accounts, telemetry, or external runtime CDNs).
-- **Verification status**: Owner-executed verification accepted for `v0.4.1` (`60/60` Node.js unit tests including `3/3` signature and `4/4` form tests; `46/46` Chromium in `~1.2m`; `46/46` Firefox in `~1.6m`; `46/46` WebKit in `~1.4m`; `138/138` browser executions; `198/198` combined accepted test executions across `106` unique test cases at `100%` pass rate, excluding repeated targeted stabilization runs; Prettier formatting passed; production build passed in `444ms` across `223` modules, `1,120.70 kB` minified / `381.94 kB` gzip; previous `npm audit`: `0` vulnerabilities). Next milestone: **Phase 05 — Image Editing Engine**.
+- **Verification status**: REVIX rebranding completed and owner-executed verification accepted for `v0.4.1` (`60/60` Node.js unit tests; `46/46` Chromium; `46/46` Firefox; `46/46` WebKit; `198/198` combined successful test executions across `106` unique test cases at `100%` pass rate, excluding repeated targeted stabilization runs; Prettier formatting passed; production build passed in `375ms` across `223` modules, `1,120.68 kB` minified / `381.93 kB` gzip; no dependency changes). Next milestone: **Phase 05 — Image Editing Engine**. See `docs/REBRANDING-REPORT.md`.
 
 ## Deployment
 
 For Cloudflare Pages, choose no framework preset, `npm run build` as the build command, and `dist` as the output directory.
+
+Infrastructure is unchanged by the REVIX rebranding: local folder `C:\CG_PROJECT\paperforge`, GitHub repository `https://github.com/cgupta21/paperforge`, Cloudflare Pages project `paperforge-2em`, and website `https://paperforge-2em.pages.dev/`.

@@ -76,10 +76,10 @@ function attachStaticMiddleware(middlewares) {
   });
 }
 
-function paperforgeStaticAssets() {
+function revixStaticAssets() {
   let outDir = resolve(rootDir, 'dist');
   return {
-    name: 'paperforge-static-assets',
+    name: 'revix-static-assets',
     configResolved(config) {
       outDir = resolve(rootDir, config.build.outDir);
     },
@@ -117,7 +117,7 @@ function paperforgeStaticAssets() {
 
 export default defineConfig({
   base: './',
-  plugins: [paperforgeStaticAssets()],
+  plugins: [revixStaticAssets()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

@@ -25,7 +25,7 @@ async function uploadPdf(page, name, buffer) {
   });
 }
 
-test.describe('PaperForge Phase 02B & 02C E2E', () => {
+test.describe('REVIX Phase 02B & 02C E2E', () => {
   test('organizer selection, reorder, reverse, duplicate, delete, blank, extract, and split ZIP', async ({
     page,
   }) => {

@@ -28,7 +28,7 @@ async function uploadPdf(page, name, buffer) {
   });
 }
 
-test.describe('PaperForge Phase 03A Content Editing E2E', () => {
+test.describe('REVIX Phase 03A Content Editing E2E', () => {
   test('text, image, and shape insertion, properties, layers, undo/redo, and export', async ({
     page,
   }) => {

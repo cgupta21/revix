@@ -119,7 +119,7 @@ export function appendNativeAnnotationsToPage({ pdfPage, outDoc, annotations }) 
         Subtype: PDFName.of('Text'),
         Rect: outDoc.context.obj([nx - 10, ny - 10, nx + 10, ny + 10]),
         Contents: PDFString.of(ann.text || ''),
-        T: PDFString.of(ann.author || 'PaperForge User'),
+        T: PDFString.of(ann.author || 'REVIX User'),
         Name: PDFName.of('Comment'),
         C: pdfColorArray(outDoc, ann.color),
         Open: !ann.collapsed,

@@ -126,7 +126,7 @@ export async function applyFormsToPdfDocument({
       continue;
     }
 
-    // PaperForge-created native AcroForm fields
+    // REVIX-created native AcroForm fields
     const tc = hexToRgb01(field.textColor);
     const bc = hexToRgb01(field.borderColor);
     const bg = hexToRgb01(field.backgroundColor);

@@ -309,7 +309,7 @@ test('native PDF annotation export preserves existing annotations and serializes
   store.destroy();
 });
 
-test('flattened annotation export draws callout text and does not add PaperForge /Annots', async () => {
+test('flattened annotation export draws callout text and does not add REVIX /Annots', async () => {
   const bytes = await createSamplePdf([{ width: 400, height: 600, label: 'Flat P1' }]);
   const processor = new PdfDocumentProcessor();
   await processor.load(bytes, PDF_LIMITS, 'flat.pdf');
@@ -359,7 +359,7 @@ test('flattened annotation export draws callout text and does not add PaperForge
     await loadingTask.destroy();
   }
 
-  // Flattened export preserves pre-existing native annotations without adding PaperForge /Annots
+  // Flattened export preserves pre-existing native annotations without adding REVIX /Annots
   const withExistingBytes = await createSamplePdf(
     [{ width: 400, height: 600, label: 'Existing P1' }],
     { withExistingAnnot: true },

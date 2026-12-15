@@ -53,7 +53,7 @@ async function drawStroke(page, startX, startY, endX, endY) {
   await page.mouse.up();
 }
 
-test.describe('PaperForge Phase 03B Drawing & Annotations E2E', () => {
+test.describe('REVIX Phase 03B Drawing & Annotations E2E', () => {
   test('pen, pencil, freehand highlighter, styling, and whole-stroke eraser', async ({
     page,
   }) => {

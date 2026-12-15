@@ -340,7 +340,7 @@ export class FormStore {
     if (field.source === 'imported') {
       throw new FormError(
         'imported_protected',
-        'Imported PDF fields are preserved; only PaperForge-created fields can be deleted.',
+        'Imported PDF fields are preserved; only REVIX-created fields can be deleted.',
       );
     }
     this.#fields = this.#fields.filter((f) => f.id !== fieldId);
