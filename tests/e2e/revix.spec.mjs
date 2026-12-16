@@ -93,6 +93,73 @@ test.describe('REVIX Phase 02A E2E', () => {
     expect(externalRequests).toEqual([]);
   });
 
+  test('More Tools dropdown UI, keyboard navigation, themes, and mobile bounds', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const trigger = page.locator('#more-tools-btn');
+    const menu = page.locator('#more-tools-menu');
+
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeHidden();
+
+    // Open via click
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).toBeVisible();
+    await expect(menu).toContainText('FILE UTILITIES');
+    await expect(menu).toContainText('GRAVIPRESS');
+    await expect(menu).toContainText('Compress your files.');
+    await expect(menu).toContainText('PRISMEX');
+    await expect(menu).toContainText('Convert file formats.');
+    await expect(menu).not.toContainText('VaultForge');
+
+    const gravipress = menu.locator('a[href="https://gravipress.pages.dev/"]');
+    const prismex = menu.locator('a[href="https://prismex.pages.dev/"]');
+    await expect(gravipress).toBeVisible();
+    await expect(prismex).toBeVisible();
+    await expect(gravipress.locator('svg')).toHaveCount(2);
+    await expect(prismex.locator('svg')).toHaveCount(2);
+
+    // Opaque surface background
+    const bgAlpha = await menu.evaluate((el) => {
+      const bg = getComputedStyle(el).backgroundColor;
+      return bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent';
+    });
+    expect(bgAlpha).toBe(true);
+
+    // Outside click closes dropdown
+    await page.locator('h1').click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeHidden();
+
+    // Keyboard navigation: ArrowDown opens & focuses first item, ArrowUp wraps, Escape closes & restores focus
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(gravipress).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(prismex).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(gravipress).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toBeFocused();
+
+    // Light theme check
+    await page.locator('#theme').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await trigger.click();
+    await expect(menu).toBeVisible();
+
+    // Mobile viewport overflow check
+    await page.setViewportSize({ width: 375, height: 812 });
+    const box = await menu.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+  });
+
   test('text and image editing regression checks', async ({ page }) => {
     await page.goto('/');
 

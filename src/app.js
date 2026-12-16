@@ -1874,6 +1874,91 @@ $('#theme').addEventListener('click', () => {
 });
 
 // Phase 08A — Service Worker, PWA & Offline Access
+(function initMoreToolsDropdown() {
+  const container = document.getElementById('more-tools');
+  const trigger = document.getElementById('more-tools-btn');
+  const menu = document.getElementById('more-tools-menu');
+  if (!container || !trigger || !menu) return;
+
+  let closeTimer = null;
+  const items = () => Array.from(menu.querySelectorAll('[role="menuitem"]'));
+
+  const setOpen = (open, { focusTrigger = false, focusIndex = -1 } = {}) => {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      menu.hidden = false;
+      requestAnimationFrame(() => {
+        menu.dataset.open = 'true';
+        if (focusIndex >= 0) {
+          const list = items();
+          list[focusIndex]?.focus();
+        }
+      });
+    } else {
+      menu.dataset.open = 'false';
+      closeTimer = setTimeout(() => {
+        if (menu.dataset.open !== 'true') {
+          menu.hidden = true;
+        }
+        closeTimer = null;
+      }, 170);
+      if (focusTrigger) trigger.focus();
+    }
+  };
+
+  trigger.addEventListener('click', () => {
+    const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+    setOpen(!isOpen);
+  });
+
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const list = items();
+      setOpen(true, { focusIndex: e.key === 'ArrowUp' ? list.length - 1 : 0 });
+    } else if (e.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
+      e.preventDefault();
+      setOpen(false);
+    }
+  });
+
+  menu.addEventListener('keydown', (e) => {
+    const list = items();
+    const idx = list.indexOf(document.activeElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setOpen(false, { focusTrigger: true });
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      list[(idx + 1) % list.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      list[(idx - 1 + list.length) % list.length]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      list[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      list[list.length - 1]?.focus();
+    } else if (e.key === 'Tab') {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (
+      trigger.getAttribute('aria-expanded') === 'true' &&
+      !container.contains(e.target)
+    ) {
+      setOpen(false);
+    }
+  });
+})();
+
 (async function initOfflineAccess() {
   try {
     const [

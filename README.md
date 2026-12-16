@@ -1,6 +1,6 @@
 # REVIX
 
-REVIX is a privacy-first browser workspace for PDF, image, document and OCR tools. This repository contains the v0.8.0 release. The release acceptance report records deployment and live verification status.
+REVIX is a privacy-first browser workspace for PDF, image, document and OCR tools. This repository contains the v0.8.1 release. The release acceptance report records deployment and live verification status.
 
 ## Run locally
 

@@ -115,39 +115,173 @@ button:disabled {
 nav {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 20px;
   font-size: 13px;
   color: var(--muted);
 }
-nav a:hover,
-summary:hover {
-  color: var(--text);
+nav .nav-link {
+  padding: 6px 8px;
+  border-radius: 6px;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
 }
-.more {
+nav .nav-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.more-tools {
   position: relative;
 }
-.more summary {
-  list-style: none;
+.more-tools-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
-.more summary::-webkit-details-marker {
-  display: none;
+.more-tools-trigger:hover,
+.more-tools-trigger[aria-expanded='true'] {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--border);
 }
-.menu {
+.more-tools-chevron {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+.more-tools-trigger[aria-expanded='true'] .more-tools-chevron {
+  transform: rotate(180deg);
+}
+.more-tools-menu {
   position: absolute;
-  top: 28px;
+  top: calc(100% + 10px);
   right: 0;
-  z-index: 5;
+  z-index: 40;
   display: grid;
-  gap: 14px;
-  width: 210px;
+  gap: 6px;
+  width: 288px;
+  max-width: calc(100vw - 24px);
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 12px 20px var(--shadow);
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow:
+    0 18px 40px var(--shadow),
+    0 2px 8px var(--shadow);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.985);
+  transform-origin: top right;
+  pointer-events: none;
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.menu span {
-  opacity: 0.65;
+.more-tools-menu[hidden] {
+  display: none;
+}
+.more-tools-menu[data-open='true'] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.more-tools-label {
+  padding: 4px 8px 6px;
+  font:
+    600 10px ui-monospace,
+    monospace;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2px;
+}
+.more-tools-item {
+  display: grid;
+  grid-template-columns: 34px 1fr 16px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--text);
+  background: transparent;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+.more-tools-item:hover,
+.more-tools-item:focus-visible {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.more-tools-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.more-tools-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--accent);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.more-tools-item:hover .more-tools-icon,
+.more-tools-item:focus-visible .more-tools-icon {
+  border-color: var(--accent);
+}
+.more-tools-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.more-tools-title {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.more-tools-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.more-tools-ext {
+  color: var(--muted);
+  transition:
+    color 140ms ease,
+    transform 140ms ease;
+}
+.more-tools-item:hover .more-tools-ext,
+.more-tools-item:focus-visible .more-tools-ext {
+  color: var(--accent);
+  transform: translate(1px, -1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .more-tools-chevron,
+  .more-tools-menu,
+  .more-tools-item,
+  .more-tools-ext {
+    transition: none;
+  }
 }
 .icon-button,
 .subtle {
