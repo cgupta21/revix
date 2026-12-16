@@ -607,22 +607,48 @@ h2 {
 .side-tool {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   width: 100%;
   background: transparent;
   color: var(--text);
-  border: 0;
-  padding: 9px 7px;
+  border: 1px solid transparent;
+  padding: 8px 9px;
   text-align: left;
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 12px;
-  margin-bottom: 5px;
+  line-height: 1.25;
+  margin-bottom: 4px;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
 }
 .side-tool:not(:disabled):hover {
   background: var(--surface-2);
+  border-color: var(--border);
+}
+.side-tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.side-tool[aria-pressed='true'] {
+  background: rgba(255, 201, 60, 0.12);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .side-tool span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
   color: var(--accent);
+}
+.side-tool svg {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 .sidebar .sidebar-label:not(:first-child) {
   margin-top: 22px;
@@ -650,7 +676,68 @@ h2 {
 .editor {
   min-width: 0;
 }
-.toolbar,
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  color: var(--muted);
+  padding: 0;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  min-width: 0;
+}
+.toolbar-row-tools {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 7px 12px;
+}
+.toolbar-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.toolbar-mode-icon,
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.toolbar-mode-icon svg,
+.btn-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+.pdf-page-nav[hidden] {
+  display: none;
+}
+.toolbar-primary-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .editor-footer {
   display: flex;
   align-items: center;
@@ -663,11 +750,43 @@ h2 {
 .zoom-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 .zoom-controls output {
-  min-width: 35px;
+  min-width: 40px;
   text-align: center;
+  font-size: 11px;
+  color: var(--text);
+}
+.toolbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  line-height: 1;
+}
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1;
+}
+.toolbar-btn:disabled .btn-icon {
+  color: var(--muted);
+}
+.toolbar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin-inline: 2px;
+  flex-shrink: 0;
 }
 .editor-body {
   display: flex;
@@ -722,26 +841,30 @@ h2 {
 .pdf-toolbar-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 .pdf-toolbar-group[hidden] {
   display: none;
 }
 .pdf-page-controls,
+.pdf-fit-group,
 .pdf-fit-controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .pdf-page-jump {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
 }
 .pdf-page-jump input {
   width: 48px;
-  padding: 4px 6px;
+  height: 28px;
+  padding: 2px 6px;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--surface);
@@ -751,11 +874,12 @@ h2 {
 }
 .compact-btn {
   padding: 5px 8px;
-  font-size: 10px;
+  font-size: 11px;
 }
 .compact-btn[aria-pressed='true'] {
   border-color: var(--accent);
   color: var(--accent);
+  background: rgba(255, 201, 60, 0.12);
 }
 .editor-scroll {
   flex: 1;
@@ -1614,13 +1738,27 @@ h2 {
   }
   .side-tool {
     width: auto;
-    font-size: 10px;
-    padding: 5px;
+    min-height: 36px;
+    font-size: 11px;
+    padding: 6px 9px;
     margin: 0;
   }
   .side-tool svg {
     width: 14px;
     height: 14px;
+  }
+  .toolbar-row {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .toolbar-divider {
+    display: none;
+  }
+  .toolbar-btn,
+  .toolbar-icon-btn {
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 11px;
   }
   .editor-body {
     flex-direction: column;

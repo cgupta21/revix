@@ -309,7 +309,7 @@
                 Customize
               </button>
               <button class="side-tool" disabled="" id="pdf-sign-toggle">
-                <span data-icon="edit"> </span>
+                <span data-icon="signature"> </span>
                 Sign &amp; fill
               </button>
               <div class="sidebar-label">PDF · OCR</div>
@@ -321,110 +321,191 @@
             </aside>
             <div class="editor">
               <div class="toolbar">
-                <span id="editor-mode"> TEXT EDITOR </span>
-                <div class="pdf-toolbar-group" hidden="" id="pdf-nav">
-                  <div class="pdf-page-controls">
-                    <button aria-label="Previous page" class="icon-button" id="pdf-prev">
-                      ‹
+                <div class="toolbar-row toolbar-row-primary">
+                  <div class="toolbar-mode-badge">
+                    <span class="toolbar-mode-icon" data-icon="file"> </span>
+                    <span id="editor-mode"> TEXT EDITOR </span>
+                  </div>
+                  <div class="pdf-page-nav" hidden="" id="pdf-page-nav">
+                    <div class="pdf-page-controls">
+                      <button
+                        aria-label="Previous page"
+                        class="icon-button toolbar-icon-btn"
+                        id="pdf-prev"
+                        title="Previous page"
+                        type="button"
+                      >
+                        ‹
+                      </button>
+                      <label class="pdf-page-jump">
+                        <input
+                          aria-label="Current page number"
+                          id="pdf-page-input"
+                          min="1"
+                          type="number"
+                          value="1"
+                        />
+                        <span class="pdf-page-sep">
+                          /
+                          <span id="pdf-page-total"> 1 </span>
+                        </span>
+                      </label>
+                      <button
+                        aria-label="Next page"
+                        class="icon-button toolbar-icon-btn"
+                        id="pdf-next"
+                        title="Next page"
+                        type="button"
+                      >
+                        ›
+                      </button>
+                    </div>
+                  </div>
+                  <div class="toolbar-primary-right">
+                    <div class="pdf-history-controls" hidden="" id="pdf-history-controls">
+                      <button
+                        aria-label="Undo (Ctrl+Z)"
+                        class="subtle compact-btn toolbar-btn"
+                        disabled=""
+                        id="pdf-undo"
+                        title="Undo (Ctrl+Z)"
+                        type="button"
+                      >
+                        <span class="btn-icon" data-icon="undo"> </span>
+                        <span>Undo</span>
+                      </button>
+                      <button
+                        aria-label="Redo (Ctrl+Y)"
+                        class="subtle compact-btn toolbar-btn"
+                        disabled=""
+                        id="pdf-redo"
+                        title="Redo (Ctrl+Y)"
+                        type="button"
+                      >
+                        <span class="btn-icon" data-icon="redo"> </span>
+                        <span>Redo</span>
+                      </button>
+                      <button
+                        aria-expanded="false"
+                        class="subtle compact-btn toolbar-btn"
+                        id="pdf-history-toggle"
+                        title="Toggle action history"
+                        type="button"
+                      >
+                        <span class="btn-icon" data-icon="history"> </span>
+                        <span>History</span>
+                      </button>
+                    </div>
+                    <div class="zoom-controls">
+                      <button
+                        aria-label="Zoom out"
+                        class="icon-button toolbar-icon-btn"
+                        id="zoom-out"
+                        title="Zoom out"
+                        type="button"
+                      >
+                        −
+                      </button>
+                      <output id="zoom-value"> 100% </output>
+                      <button
+                        aria-label="Zoom in"
+                        class="icon-button toolbar-icon-btn"
+                        id="zoom-in"
+                        title="Zoom in"
+                        type="button"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="pdf-toolbar-group toolbar-row toolbar-row-tools"
+                  hidden=""
+                  id="pdf-nav"
+                >
+                  <div class="pdf-fit-group">
+                    <button
+                      class="subtle compact-btn toolbar-btn"
+                      id="pdf-fit-width"
+                      title="Fit page width"
+                      type="button"
+                    >
+                      <span class="btn-icon" data-icon="fitWidth"> </span>
+                      <span>Fit width</span>
                     </button>
-                    <label class="pdf-page-jump">
-                      <input
-                        aria-label="Current page number"
-                        id="pdf-page-input"
-                        min="1"
-                        type="number"
-                        value="1"
-                      />
-                      <span>
-                        /
-                        <span id="pdf-page-total"> 1 </span>
-                      </span>
-                    </label>
-                    <button aria-label="Next page" class="icon-button" id="pdf-next">
-                      ›
+                    <button
+                      class="subtle compact-btn toolbar-btn"
+                      id="pdf-fit-page"
+                      title="Fit whole page"
+                      type="button"
+                    >
+                      <span class="btn-icon" data-icon="fitPage"> </span>
+                      <span>Fit page</span>
                     </button>
                   </div>
+                  <span aria-hidden="true" class="toolbar-divider"></span>
                   <div class="pdf-fit-controls">
-                    <button class="subtle compact-btn" id="pdf-fit-width" type="button">
-                      Fit width
-                    </button>
-                    <button class="subtle compact-btn" id="pdf-fit-page" type="button">
-                      Fit page
-                    </button>
                     <button
-                      class="subtle compact-btn"
+                      class="subtle compact-btn toolbar-btn"
                       id="pdf-mode-organizer"
+                      title="Organize pages"
                       type="button"
                     >
-                      Organize
-                    </button>
-                    <button class="subtle compact-btn" id="pdf-mode-edit" type="button">
-                      Edit
+                      <span class="btn-icon" data-icon="layers"> </span>
+                      <span>Organize</span>
                     </button>
                     <button
-                      class="subtle compact-btn"
+                      aria-pressed="false"
+                      class="subtle compact-btn toolbar-btn"
+                      id="pdf-mode-edit"
+                      title="Edit PDF content"
+                      type="button"
+                    >
+                      <span class="btn-icon" data-icon="pen"> </span>
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn toolbar-btn"
                       id="pdf-mode-annotate"
+                      title="Draw & annotate"
                       type="button"
                     >
-                      Annotate
-                    </button>
-                    <button class="subtle compact-btn" id="pdf-mode-crop" type="button">
-                      Crop / Resize
+                      <span class="btn-icon" data-icon="pen"> </span>
+                      <span>Annotate</span>
                     </button>
                     <button
                       aria-pressed="false"
-                      class="subtle compact-btn"
+                      class="subtle compact-btn toolbar-btn"
+                      id="pdf-mode-crop"
+                      title="Crop & resize pages"
+                      type="button"
+                    >
+                      <span class="btn-icon" data-icon="crop"> </span>
+                      <span>Crop &amp; resize</span>
+                    </button>
+                    <button
+                      aria-pressed="false"
+                      class="subtle compact-btn toolbar-btn"
                       id="pdf-mode-customize"
+                      title="Watermarks, headers & page numbers"
                       type="button"
                     >
-                      Customize
+                      <span class="btn-icon" data-icon="file"> </span>
+                      <span>Customize</span>
                     </button>
                     <button
                       aria-pressed="false"
-                      class="subtle compact-btn"
+                      class="subtle compact-btn toolbar-btn"
                       id="pdf-mode-sign"
+                      title="Signatures & interactive forms"
                       type="button"
                     >
-                      Sign &amp; Fill
+                      <span class="btn-icon" data-icon="signature"> </span>
+                      <span>Sign &amp; fill</span>
                     </button>
                   </div>
-                </div>
-                <div class="pdf-history-controls" hidden="" id="pdf-history-controls">
-                  <button
-                    aria-label="Undo (Ctrl+Z)"
-                    class="subtle compact-btn"
-                    disabled=""
-                    id="pdf-undo"
-                    title="Undo (Ctrl+Z)"
-                    type="button"
-                  >
-                    ↶ Undo
-                  </button>
-                  <button
-                    aria-label="Redo (Ctrl+Y)"
-                    class="subtle compact-btn"
-                    disabled=""
-                    id="pdf-redo"
-                    title="Redo (Ctrl+Y)"
-                    type="button"
-                  >
-                    ↷ Redo
-                  </button>
-                  <button
-                    aria-expanded="false"
-                    class="subtle compact-btn"
-                    id="pdf-history-toggle"
-                    type="button"
-                  >
-                    History
-                  </button>
-                </div>
-                <div class="zoom-controls">
-                  <button aria-label="Zoom out" class="icon-button" id="zoom-out">
-                    −
-                  </button>
-                  <output id="zoom-value"> 100% </output>
-                  <button aria-label="Zoom in" class="icon-button" id="zoom-in">+</button>
                 </div>
               </div>
               <div class="pdf-edit-toolbar" hidden="" id="pdf-edit-toolbar">
