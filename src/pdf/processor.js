@@ -7,6 +7,7 @@ import { resolveAllCustomizationsForPages } from './customization/layout.js';
 import { applyCustomizationsToPdfPage } from './customization/pdf-export.js';
 import { drawPageObjectsOnPdfPage } from './editor/pdf-export.js';
 import { inspectPdfFormStructures } from './forms/detect.js';
+import { removeActivePdfContent } from './export-security.js';
 import { applyFormsToPdfDocument } from './forms/pdf-export.js';
 import { drawSignaturesOnPdfPage } from './signatures/pdf-export.js';
 import { GeometryError, validateBox } from './geometry/boxes.js';
@@ -87,6 +88,19 @@ async function parseAndValidatePdfBytes(inputBytes, limits = PDF_LIMITS) {
     }
     basePages = doc.getPages().map((page, index) => {
       const boxes = inspectPdfPageBoxes(page);
+      for (const box of [boxes.mediaBox, boxes.cropBox]) {
+        if (
+          !Number.isFinite(box.width) ||
+          !Number.isFinite(box.height) ||
+          box.width <= 0 ||
+          box.height <= 0
+        ) {
+          throw new PdfProcessorError(
+            'invalid_dimensions',
+            'PDF contains invalid page dimensions.',
+          );
+        }
+      }
       const baseRotation = normalizeRotation(page.getRotation().angle);
       return {
         sourcePageIndex: index,
@@ -155,6 +169,7 @@ async function buildAndValidatePdf(
           ignoreEncryption: false,
           updateMetadata: false,
         });
+        removeActivePdfContent(srcDoc);
         loadedSourceDocs.set(descriptor.sourceId, srcDoc);
       }
 

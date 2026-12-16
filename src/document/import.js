@@ -216,9 +216,10 @@ export function parseMarkdownToDoc(mdText, schema = documentSchema) {
 
 export function parseHtmlToDoc(rawHtml, schema = documentSchema, assetStore = null) {
   const safeHtml = sanitizeHtmlAllowlist(rawHtml);
-  if (typeof DOMParser !== 'undefined') {
-    const parser = new DOMParser();
-    const parsed = parser.parseFromString(safeHtml, 'text/html');
+  if (typeof document !== 'undefined') {
+    const template = document.createElement('template');
+    template.innerHTML = safeHtml;
+    const parsed = template.content;
     // Remove any forbidden elements that survived
     for (const el of parsed.querySelectorAll(
       'script, style, iframe, object, embed, svg, math, link, meta, base',
@@ -237,7 +238,7 @@ export function parseHtmlToDoc(rawHtml, schema = documentSchema, assetStore = nu
           img.getAttribute('alt') || 'imported-image',
         );
         if (res.ok) {
-          const fig = parsed.createElement('figure');
+          const fig = parsed.ownerDocument.createElement('figure');
           fig.setAttribute('data-revix-image', 'true');
           fig.setAttribute('data-asset-id', res.assetId);
           fig.setAttribute('data-align', 'center');
@@ -265,7 +266,7 @@ export function parseHtmlToDoc(rawHtml, schema = documentSchema, assetStore = nu
         }
       }
     }
-    const doc = PmDOMParser.fromSchema(schema).parse(parsed.body);
+    const doc = PmDOMParser.fromSchema(schema).parse(parsed);
     const check = validateDocumentTree(doc);
     if (!check.valid) throw new Error(check.error);
     return doc;

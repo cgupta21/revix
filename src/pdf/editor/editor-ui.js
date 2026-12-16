@@ -1,5 +1,6 @@
 import { EDITOR_LIMITS } from './limits.js';
 import { SvgEditorOverlay } from './svg-overlay.js';
+import { validateImageInput } from '../../image/limits.js';
 
 export async function decodeAndNormalizeImage(file) {
   let mime = (file.type || '').toLowerCase();
@@ -18,7 +19,16 @@ export async function decodeAndNormalizeImage(file) {
     );
   }
 
-  const url = URL.createObjectURL(new Blob([file], { type: mime }));
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const input = validateImageInput({ bytes, declaredMime: mime });
+  if (!input.valid) throw new Error(`Unable to decode image file. ${input.error}`);
+  if (
+    input.width > EDITOR_LIMITS.maxImageDimension ||
+    input.height > EDITOR_LIMITS.maxImageDimension ||
+    input.width * input.height > EDITOR_LIMITS.maxImagePixels
+  )
+    throw new Error('Image exceeds PDF attachment pixel limits.');
+  const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
   try {
     const img = new Image();
     await new Promise((resolve, reject) => {
@@ -43,7 +53,6 @@ export async function decodeAndNormalizeImage(file) {
     }
 
     if (mime === 'image/png' || mime === 'image/jpeg') {
-      const bytes = new Uint8Array(await file.arrayBuffer());
       return { name: file.name, mimeType: mime, bytes, width, height };
     }
 
@@ -51,14 +60,19 @@ export async function decodeAndNormalizeImage(file) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    let pngBlob;
+    try {
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
     if (!pngBlob) {
       throw new Error('Unable to convert WebP image to PNG.');
     }
-    const bytes = new Uint8Array(await pngBlob.arrayBuffer());
-    return { name: file.name, mimeType: 'image/png', bytes, width, height };
+    const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+    return { name: file.name, mimeType: 'image/png', bytes: pngBytes, width, height };
   } finally {
     URL.revokeObjectURL(url);
   }

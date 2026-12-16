@@ -48,6 +48,10 @@ export async function verifyGzipModelBytes(
   if (bytes.length > OCR_LIMITS.maxModelDownloadBytes) {
     return { valid: false, error: 'OCR model exceeds maximum download size limit.' };
   }
+  const sha256 = await computeSha256Hex(bytes);
+  if (expectedSha256 && sha256 !== expectedSha256.toLowerCase()) {
+    return { valid: false, error: 'OCR model SHA-256 mismatch.' };
+  }
   let decompressedBytes = 0;
   try {
     const decompressor = new Gunzip((chunk) => {
@@ -58,7 +62,7 @@ export async function verifyGzipModelBytes(
         );
       }
     });
-    const SLICE_SIZE = 65536;
+    const SLICE_SIZE = 4096;
     for (let offset = 0; offset < bytes.length; offset += SLICE_SIZE) {
       const end = Math.min(bytes.length, offset + SLICE_SIZE);
       const isFinal = end >= bytes.length;
@@ -76,18 +80,76 @@ export async function verifyGzipModelBytes(
   if (decompressedBytes === 0) {
     return { valid: false, error: 'Decompressed OCR model is empty.' };
   }
-  const sha256 = await computeSha256Hex(bytes);
-  if (expectedSha256 && sha256 !== expectedSha256.toLowerCase()) {
+  return {
+    valid: true,
+    format: 'gzip',
+    sha256,
+    decompressedBytes,
+  };
+}
+
+export async function verifyLanguageModelBytes(
+  bytes,
+  {
+    maxDecompressedBytes = OCR_LIMITS.maxDecompressedModelBytes,
+    expectedSha256 = null,
+    expectedRawSha256 = null,
+    expectedRawBytes = null,
+  } = {},
+) {
+  if (!(bytes instanceof Uint8Array) || bytes.length < 128) {
     return {
       valid: false,
-      error: `OCR model SHA-256 mismatch (expected ${expectedSha256}, got ${sha256}).`,
+      error: 'OCR model failed minimum-size validation.',
+    };
+  }
+  if (isValidGzipModelBytes(bytes)) {
+    return verifyGzipModelBytes(bytes, {
+      maxDecompressedBytes,
+      expectedSha256,
+    });
+  }
+  if (!expectedRawSha256) {
+    return {
+      valid: false,
+      error: 'OCR model failed gzip header and minimum-size validation.',
+    };
+  }
+  if (bytes.length > maxDecompressedBytes) {
+    return {
+      valid: false,
+      error: `Decompressed OCR model exceeds ${maxDecompressedBytes} byte limit.`,
+    };
+  }
+  if (expectedRawBytes && bytes.length !== expectedRawBytes) {
+    return {
+      valid: false,
+      error: `OCR model raw size mismatch (expected ${expectedRawBytes}, got ${bytes.length}).`,
+    };
+  }
+  const sha256 = await computeSha256Hex(bytes);
+  if (sha256 !== expectedRawSha256.toLowerCase()) {
+    return {
+      valid: false,
+      error: `OCR model raw SHA-256 mismatch (expected ${expectedRawSha256}, got ${sha256}).`,
     };
   }
   return {
     valid: true,
+    format: 'raw',
     sha256,
-    decompressedBytes,
+    decompressedBytes: bytes.length,
   };
+}
+
+function isValidStoredModelRecord(rec, entry) {
+  if (!rec || !(rec.bytes instanceof Uint8Array)) return false;
+  if (isValidGzipModelBytes(rec.bytes)) return true;
+  return Boolean(
+    rec.format === 'raw' &&
+    entry?.expectedRawSha256 &&
+    (!entry.rawBytes || rec.bytes.length === entry.rawBytes),
+  );
 }
 
 function openModelDb() {
@@ -127,9 +189,20 @@ export class OcrModelCache {
         const tx = db.transaction(OCR_MODEL_STORE, mode);
         const store = tx.objectStore(OCR_MODEL_STORE);
         const req = fn(store);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
+        let result = null;
+        req.onsuccess = () => {
+          result = req.result;
+        };
+        tx.oncomplete = () => {
+          db.close();
+          resolve(result);
+        };
+        tx.onabort = () => {
+          db.close();
+          resolve(null);
+        };
       } catch {
+        db.close();
         resolve(null);
       }
     });
@@ -140,8 +213,10 @@ export class OcrModelCache {
     if (!entry) return null;
 
     const mem = this.memory.get(entry.code);
-    if (mem && mem.version === this.version && isValidGzipModelBytes(mem.bytes)) {
-      if (entry.expectedSha256 && mem.sha256 !== entry.expectedSha256) {
+    if (mem && mem.version === this.version && isValidStoredModelRecord(mem, entry)) {
+      const expectedPin =
+        mem.format === 'raw' ? entry.expectedRawSha256 : entry.expectedSha256;
+      if (expectedPin && mem.sha256 !== expectedPin.toLowerCase()) {
         await this.removeModel(entry.code);
         return null;
       }
@@ -150,8 +225,10 @@ export class OcrModelCache {
 
     const stored = await this._dbOp('readonly', (s) => s.get(entry.code));
     if (stored) {
-      const check = await verifyGzipModelBytes(stored.bytes, {
+      const check = await verifyLanguageModelBytes(stored.bytes, {
         expectedSha256: entry.expectedSha256 || null,
+        expectedRawSha256: entry.expectedRawSha256 || null,
+        expectedRawBytes: entry.rawBytes || null,
       });
       if (stored.version !== this.version || !check.valid) {
         // Recover gracefully from stale/corrupted cache entries or version migration
@@ -166,11 +243,13 @@ export class OcrModelCache {
 
   async putModel(code, bytes, sourceUrl = '') {
     const entry = getLanguageByCode(code);
-    if (!entry) {
+    if (!entry?.expectedSha256) {
       return { ok: false, error: `Unsupported OCR language: ${code}` };
     }
-    const check = await verifyGzipModelBytes(bytes, {
+    const check = await verifyLanguageModelBytes(bytes, {
       expectedSha256: entry.expectedSha256 || null,
+      expectedRawSha256: entry.expectedRawSha256 || null,
+      expectedRawBytes: entry.rawBytes || null,
     });
     if (!check.valid) {
       return { ok: false, error: check.error };
@@ -189,11 +268,14 @@ export class OcrModelCache {
     const record = {
       code: entry.code,
       version: this.version,
-      bytes,
+      format: check.format,
+      bytes: new Uint8Array(bytes),
       byteLength: bytes.length,
       decompressedBytes: check.decompressedBytes,
       sha256: check.sha256,
-      sha256Pinned: Boolean(entry.expectedSha256),
+      sha256Pinned: Boolean(
+        check.format === 'raw' ? entry.expectedRawSha256 : entry.expectedSha256,
+      ),
       sourceUrl,
       cachedAt: Date.now(),
     };
@@ -219,23 +301,25 @@ export class OcrModelCache {
     const map = new Map();
     if (Array.isArray(allDb)) {
       for (const rec of allDb) {
-        if (rec?.version === this.version && isValidGzipModelBytes(rec.bytes)) {
+        const entry = getLanguageByCode(rec?.code);
+        if (rec?.version === this.version && isValidStoredModelRecord(rec, entry)) {
           map.set(rec.code, {
             code: rec.code,
             byteLength: rec.byteLength,
             cachedAt: rec.cachedAt,
-            bundled: Boolean(getLanguageByCode(rec.code)?.bundled),
+            bundled: Boolean(entry?.bundled),
           });
         }
       }
     }
     for (const [code, rec] of this.memory.entries()) {
-      if (rec?.version === this.version && isValidGzipModelBytes(rec.bytes)) {
+      const entry = getLanguageByCode(code);
+      if (rec?.version === this.version && isValidStoredModelRecord(rec, entry)) {
         map.set(code, {
           code,
           byteLength: rec.byteLength,
           cachedAt: rec.cachedAt,
-          bundled: Boolean(getLanguageByCode(code)?.bundled),
+          bundled: Boolean(entry?.bundled),
         });
       }
     }
@@ -306,7 +390,14 @@ export class OcrModelCache {
     }
 
     try {
-      const response = await fetchImpl(url, { signal, redirect: 'error' });
+      const timeout = AbortSignal.timeout(45_000);
+      const downloadSignal = signal ? AbortSignal.any([timeout, signal]) : timeout;
+      const response = await fetchImpl(url, {
+        signal: downloadSignal,
+        redirect: 'error',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      });
       if (response.redirected) {
         return {
           ok: false,
@@ -386,6 +477,9 @@ export class OcrModelCache {
     } catch (err) {
       if (err?.name === 'AbortError') {
         return { ok: false, cancelled: true, error: 'Model download cancelled.' };
+      }
+      if (err?.name === 'TimeoutError') {
+        return { ok: false, error: 'OCR model download timed out. Retry when online.' };
       }
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         return {

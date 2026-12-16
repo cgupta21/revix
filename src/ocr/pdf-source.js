@@ -1,4 +1,10 @@
-import { hasPdfHeader, parsePageRanges, sanitizeFilename } from '../pdf/limits.js';
+import {
+  PDF_LIMITS,
+  hasPdfHeader,
+  parsePageRanges,
+  sanitizeFilename,
+  waitForPdfLoad,
+} from '../pdf/limits.js';
 import { OCR_LIMITS } from './limits.js';
 
 function resolveLocalAssetUrl(relativePath) {
@@ -62,6 +68,8 @@ export async function loadPdfDocumentForOcr(
     data: new Uint8Array(bytes),
     disableAutoFetch: true,
     useSystemFonts: false,
+    enableXfa: false,
+    maxImageSize: OCR_LIMITS.maxPdfRenderPixels,
     canvasMaxAreaInBytes: OCR_LIMITS.maxPdfRenderPixels * 4,
   };
   if (isBrowser) {
@@ -85,10 +93,17 @@ export async function loadPdfDocumentForOcr(
   let loadingTask;
   try {
     loadingTask = pdfjs.getDocument(docOptions);
-    const pdfDoc = await loadingTask.promise;
+    const pdfDoc = await waitForPdfLoad(loadingTask);
     if (!pdfDoc || pdfDoc.numPages < 1) {
       await loadingTask.destroy().catch(() => {});
       return { ok: false, error: 'PDF contains no pages.' };
+    }
+    if (pdfDoc.numPages > PDF_LIMITS.maxPageCount) {
+      await loadingTask.destroy().catch(() => {});
+      return {
+        ok: false,
+        error: `PDF exceeds the ${PDF_LIMITS.maxPageCount}-page limit.`,
+      };
     }
     return {
       ok: true,

@@ -1,5 +1,5 @@
 import * as pdfjsLib from 'pdfjs-dist';
-import { PDF_LIMITS, hasPdfHeader, normalizeRotation } from './limits.js';
+import { PDF_LIMITS, hasPdfHeader, normalizeRotation, waitForPdfLoad } from './limits.js';
 
 if (typeof window !== 'undefined') {
   pdfjsLib.GlobalWorkerOptions.workerSrc = resolveLocalAssetUrl(
@@ -44,24 +44,37 @@ export function computeSafeRenderScale({
   viewportHeight,
   desiredDpr,
   maxCanvasPixels = PDF_LIMITS.maxCanvasPixels,
+  maxCanvasDimension = PDF_LIMITS.maxCanvasDimension,
 }) {
-  const safeDpr = Math.max(1, Math.min(desiredDpr || 1, PDF_LIMITS.maxDevicePixelRatio));
-  const rawPixels = viewportWidth * safeDpr * (viewportHeight * safeDpr);
-  if (rawPixels <= maxCanvasPixels || rawPixels <= 0) {
-    return {
-      dpr: safeDpr,
-      clamped: false,
-      pixelWidth: Math.max(1, Math.floor(viewportWidth * safeDpr)),
-      pixelHeight: Math.max(1, Math.floor(viewportHeight * safeDpr)),
-    };
+  if (
+    !Number.isFinite(viewportWidth) ||
+    !Number.isFinite(viewportHeight) ||
+    viewportWidth <= 0 ||
+    viewportHeight <= 0
+  ) {
+    throw new PdfEngineError(
+      'invalid_dimensions',
+      'PDF viewport has invalid dimensions.',
+    );
   }
-  const ratio = Math.sqrt(maxCanvasPixels / rawPixels);
-  const clampedDpr = Math.max(0.25, safeDpr * ratio);
+  const safeDpr = Math.max(1, Math.min(desiredDpr || 1, PDF_LIMITS.maxDevicePixelRatio));
+  const clampedDpr = Math.min(
+    safeDpr,
+    maxCanvasDimension / viewportWidth,
+    maxCanvasDimension / viewportHeight,
+    Math.sqrt(maxCanvasPixels) / Math.sqrt(viewportWidth) / Math.sqrt(viewportHeight),
+  );
   return {
     dpr: clampedDpr,
-    clamped: true,
-    pixelWidth: Math.max(1, Math.floor(viewportWidth * clampedDpr)),
-    pixelHeight: Math.max(1, Math.floor(viewportHeight * clampedDpr)),
+    clamped: clampedDpr < safeDpr,
+    pixelWidth: Math.max(
+      1,
+      Math.min(maxCanvasDimension, Math.floor(viewportWidth * clampedDpr)),
+    ),
+    pixelHeight: Math.max(
+      1,
+      Math.min(maxCanvasDimension, Math.floor(viewportHeight * clampedDpr)),
+    ),
   };
 }
 
@@ -112,6 +125,8 @@ export class PdfRenderEngine {
       iccUrl: resolveLocalAssetUrl('pdfjs/iccs/'),
       disableAutoFetch: true,
       useSystemFonts: false,
+      enableXfa: false,
+      maxImageSize: limits.maxCanvasPixels,
       canvasMaxAreaInBytes: limits.maxCanvasPixels * 4,
     });
     this.#loadingTasks.add(loadingTask);
@@ -125,9 +140,11 @@ export class PdfRenderEngine {
 
     let pdfDoc;
     try {
-      pdfDoc = await loadingTask.promise;
+      pdfDoc = await waitForPdfLoad(loadingTask, limits.loadTimeoutMs);
     } catch (error) {
       this.#loadingTasks.delete(loadingTask);
+      await loadingTask.destroy().catch(() => {});
+      if (error instanceof PdfEngineError) throw error;
       if (isCancelledError(error)) {
         throw new PdfEngineError('cancelled', 'PDF loading was cancelled.', error);
       }
@@ -459,7 +476,7 @@ export class PdfRenderEngine {
       const swapped = totalDelta % 180 !== 0;
       const baseW = swapped ? descriptor.height : descriptor.width;
       const baseH = swapped ? descriptor.width : descriptor.height;
-      const scale = maxWidth / Math.max(1, baseW);
+      const scale = maxWidth / Math.max(1, baseW, baseH);
       canvas.width = Math.max(1, Math.round(baseW * scale));
       canvas.height = Math.max(1, Math.round(baseH * scale));
       canvas.style.width = `${canvas.width}px`;
@@ -484,7 +501,7 @@ export class PdfRenderEngine {
       page.rotate + descriptor.rotationDelta + previewRotation,
     );
     const baseViewport = page.getViewport({ scale: 1, rotation: totalRotation });
-    const scale = maxWidth / Math.max(1, baseViewport.width);
+    const scale = maxWidth / Math.max(1, baseViewport.width, baseViewport.height);
     const viewport = page.getViewport({ scale, rotation: totalRotation });
     const dpr =
       typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;

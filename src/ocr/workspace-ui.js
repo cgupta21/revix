@@ -10,7 +10,7 @@ import {
   resolveOcrExportFilename,
 } from './export.js';
 import { getLanguageByCode, searchLanguages } from './languages.js';
-import { OCR_LIMITS, formatBytes } from './limits.js';
+import { OCR_LIMITS, formatBytes, validateOcrImageInput } from './limits.js';
 import { renderPdfPageToRgba } from './pdf-recognition.js';
 import {
   DEFAULT_PREPROCESSING_OPTIONS,
@@ -20,17 +20,34 @@ import {
 import { generateSearchablePdf, resolveSearchablePdfFilename } from './searchable-pdf.js';
 
 export async function decodeImageBytesInBrowser(bytes, mime) {
+  const input = validateOcrImageInput({ bytes, declaredMime: mime });
+  if (!input.valid) throw new Error(input.error);
   const blob = new Blob([bytes], { type: mime });
+  function readPixels(image, width, height) {
+    if (
+      width < 1 ||
+      height < 1 ||
+      width > OCR_LIMITS.maxImageDimension ||
+      height > OCR_LIMITS.maxImageDimension ||
+      width * height > OCR_LIMITS.maxImagePixels
+    ) {
+      throw new Error('Decoded OCR image exceeds the pixel limit.');
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    try {
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      return { width, height, rgba: ctx.getImageData(0, 0, width, height).data };
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+  }
   if (typeof createImageBitmap === 'function') {
     const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
     try {
-      const canvas = document.createElement('canvas');
-      canvas.width = bmp.width;
-      canvas.height = bmp.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(bmp, 0, 0);
-      const imgData = ctx.getImageData(0, 0, bmp.width, bmp.height);
-      return { width: bmp.width, height: bmp.height, rgba: imgData.data };
+      return readPixels(bmp, bmp.width, bmp.height);
     } finally {
       bmp.close();
     }
@@ -43,13 +60,7 @@ export async function decodeImageBytesInBrowser(bytes, mime) {
       el.onerror = () => reject(new Error('Unable to decode image.'));
       el.src = url;
     });
-    const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    return { width: canvas.width, height: canvas.height, rgba: imgData.data };
+    return readPixels(img, img.naturalWidth, img.naturalHeight);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -113,6 +124,7 @@ export class OcrWorkspaceUI {
     this.viewerBody?.removeAttribute('data-ocr-ready');
     this.viewerBody?.removeAttribute('data-ocr-processing');
     this.viewerBody?.removeAttribute('data-ocr-error');
+    this.viewerBody?.removeAttribute('data-ocr-pdf-file');
     this.invalidatePreparedExport();
     for (const ctrl of this._downloadControllers.values()) {
       ctrl.abort();
@@ -172,6 +184,7 @@ export class OcrWorkspaceUI {
       this.syncExportFilename();
       await this.renderPreview();
       this.syncUI();
+      this.viewerBody?.setAttribute('data-ocr-pdf-file', file.name);
       this.onStateChange();
       this.onStatus(`OCR PDF ready · ${res.pageCount} page(s)`);
     });
@@ -513,13 +526,22 @@ export class OcrWorkspaceUI {
       const files = Array.from(batchInput.files || []);
       batchInput.value = '';
       if (!this.session || !files.length) return;
+      const session = this.session;
       for (const f of files) {
-        const bytes = new Uint8Array(await f.arrayBuffer());
+        if (session.queue.length >= OCR_LIMITS.maxQueueSize) {
+          this.onStatus(`Batch queue is limited to ${OCR_LIMITS.maxQueueSize} images.`);
+          break;
+        }
         try {
-          const decoded = await decodeImageBytesInBrowser(bytes, f.type || 'image/png');
-          const added = this.session.addBatchItem({
+          if (f.size > OCR_LIMITS.maxImageFileBytes) throw new Error('Oversized image.');
+          const bytes = new Uint8Array(await f.arrayBuffer());
+          const input = validateOcrImageInput({ bytes, declaredMime: f.type });
+          if (!input.valid) throw new Error(input.error);
+          const decoded = await decodeImageBytesInBrowser(bytes, input.mime);
+          if (session !== this.session || session.closed) return;
+          const added = session.addBatchItem({
             fileName: f.name,
-            mime: f.type || 'image/png',
+            mime: input.mime,
             rgba: decoded.rgba,
             width: decoded.width,
             height: decoded.height,
@@ -672,6 +694,7 @@ export class OcrWorkspaceUI {
     }
     this.viewerBody?.setAttribute('data-ocr-processing', 'true');
     this.viewerBody?.removeAttribute('data-ocr-error');
+    this.viewerBody?.removeAttribute('data-ocr-stage');
     this.syncUI();
     try {
       const res = await this.session.recognizeCurrent({
@@ -685,6 +708,9 @@ export class OcrWorkspaceUI {
       if (res.stale || res.cancelled) return;
       if (!res.ok) {
         const errMsg = res.error || 'OCR recognition failed.';
+        if (res.stage) {
+          this.viewerBody?.setAttribute('data-ocr-stage', res.stage);
+        }
         this.viewerBody?.setAttribute('data-ocr-error', errMsg);
         const lbl = document.getElementById('ocr-progress-label');
         if (lbl) lbl.textContent = errMsg;

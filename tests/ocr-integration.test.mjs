@@ -17,7 +17,11 @@ import {
   mapPreprocessedBoxToSource,
   preprocessRgbaImage,
 } from '../src/ocr/engine.js';
-import { verifyGzipModelBytes } from '../src/ocr/model-cache.js';
+import {
+  verifyGzipModelBytes,
+  verifyLanguageModelBytes,
+} from '../src/ocr/model-cache.js';
+import { formatOcrWorkerError } from '../src/ocr/worker-manager.js';
 
 test('model integrity verifies pinned eng SHA-256 and rejects tampered, corrupt, or oversized gzip streams', async () => {
   const engPath = new URL(
@@ -59,11 +63,14 @@ test('model integrity verifies pinned eng SHA-256 and rejects tampered, corrupt,
 });
 
 test('OcrModelCache deduplicates concurrent downloads, blocks redirects, and handles offline cached reuse', async () => {
-  const raw = new Uint8Array(256);
-  for (let i = 0; i < raw.length; i++) {
-    raw[i] = (i * 73 + (i >> 2) * 37 + 19) & 0xff;
-  }
-  const validGz = new Uint8Array(zlib.gzipSync(raw));
+  const validGz = new Uint8Array(
+    await fs.readFile(
+      new URL(
+        '../node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+        import.meta.url,
+      ),
+    ),
+  );
   let fetchCalls = 0;
 
   const cache = new OcrModelCache({
@@ -79,17 +86,17 @@ test('OcrModelCache deduplicates concurrent downloads, blocks redirects, and han
     },
   });
 
-  // Concurrent ensureModel calls for 'fra' must trigger only 1 fetch
+  // Concurrent ensureModel calls for 'eng' must trigger only 1 fetch
   const [r1, r2] = await Promise.all([
-    cache.ensureModel('fra'),
-    cache.ensureModel('fra'),
+    cache.ensureModel('eng'),
+    cache.ensureModel('eng'),
   ]);
   assert.equal(r1.ok, true);
   assert.equal(r2.ok, true);
   assert.equal(fetchCalls, 1);
 
   // Cached model remains reusable even when offline
-  const cachedRes = await cache.ensureModel('fra');
+  const cachedRes = await cache.ensureModel('eng');
   assert.equal(cachedRes.ok, true);
   assert.equal(cachedRes.cached, true);
   assert.equal(fetchCalls, 1);
@@ -472,4 +479,184 @@ test('OcrModelCache returns explicit offline message when uncached model cannot 
       });
     }
   }
+});
+
+test('OcrModelCache and Tesseract.js recognize genuine English with both compressed and verified raw eng models and reject tampered/unpinned raw bytes', async () => {
+  const { createWorker } = await import('tesseract.js');
+  const engUrl = new URL(
+    '../node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+    import.meta.url,
+  );
+  const engGz = new Uint8Array(await fs.readFile(engUrl));
+  const engRaw = new Uint8Array(zlib.gunzipSync(engGz));
+  const engMeta = getLanguageByCode('eng');
+
+  // Verify unified validator accepts both pinned representations and rejects tampered/unpinned inputs
+  const gzCheck = await verifyLanguageModelBytes(engGz, {
+    expectedSha256: engMeta.expectedSha256,
+    expectedRawSha256: engMeta.expectedRawSha256,
+    expectedRawBytes: engMeta.rawBytes,
+  });
+  assert.equal(gzCheck.valid, true);
+  assert.equal(gzCheck.format, 'gzip');
+
+  const rawCheck = await verifyLanguageModelBytes(engRaw, {
+    expectedSha256: engMeta.expectedSha256,
+    expectedRawSha256: engMeta.expectedRawSha256,
+    expectedRawBytes: engMeta.rawBytes,
+  });
+  assert.equal(rawCheck.valid, true);
+  assert.equal(rawCheck.format, 'raw');
+  assert.equal(rawCheck.decompressedBytes, engRaw.length);
+
+  const tamperedRaw = new Uint8Array(engRaw);
+  tamperedRaw[120] ^= 0xff;
+  const tamperedRawCheck = await verifyLanguageModelBytes(tamperedRaw, {
+    expectedSha256: engMeta.expectedSha256,
+    expectedRawSha256: engMeta.expectedRawSha256,
+    expectedRawBytes: engMeta.rawBytes,
+  });
+  assert.equal(tamperedRawCheck.valid, false);
+  assert.match(tamperedRawCheck.error, /raw SHA-256 mismatch/i);
+
+  const tamperedGz = new Uint8Array(engGz);
+  tamperedGz[120] ^= 0xff;
+  const tamperedGzCheck = await verifyLanguageModelBytes(tamperedGz, {
+    expectedSha256: engMeta.expectedSha256,
+    expectedRawSha256: engMeta.expectedRawSha256,
+    expectedRawBytes: engMeta.rawBytes,
+  });
+  assert.equal(tamperedGzCheck.valid, false);
+
+  // Remote/unbundled language without expectedRawSha256 must reject raw bytes
+  const unpinnedRawCheck = await verifyLanguageModelBytes(engRaw, {});
+  assert.equal(unpinnedRawCheck.valid, false);
+  assert.match(unpinnedRawCheck.error, /gzip header/i);
+
+  // Build deterministic 24-bit BMP containing crisp "HI"
+  const w = 140;
+  const h = 60;
+  const rowStride = Math.ceil((w * 3) / 4) * 4;
+  const bmp = new Uint8Array(54 + rowStride * h);
+  bmp[0] = 0x42;
+  bmp[1] = 0x4d;
+  const dv = new DataView(bmp.buffer);
+  dv.setUint32(2, bmp.length, true);
+  dv.setUint32(10, 54, true);
+  dv.setUint32(14, 40, true);
+  dv.setInt32(18, w, true);
+  dv.setInt32(22, -h, true);
+  dv.setUint16(26, 1, true);
+  dv.setUint16(28, 24, true);
+  bmp.fill(255, 54);
+  const glyphs = {
+    H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+    I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  };
+  const drawChar = (ch, ox, oy, scale = 5) => {
+    const rows = glyphs[ch];
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < rows[r].length; c++) {
+        if (rows[r][c] !== '1') continue;
+        for (let dy = 0; dy < scale; dy++) {
+          for (let dx = 0; dx < scale; dx++) {
+            const off =
+              54 + (oy + r * scale + dy) * rowStride + (ox + c * scale + dx) * 3;
+            bmp[off] = 0;
+            bmp[off + 1] = 0;
+            bmp[off + 2] = 0;
+          }
+        }
+      }
+    }
+  };
+  drawChar('H', 24, 15);
+  drawChar('I', 68, 15);
+
+  // Exercise production OcrModelCache.ensureModel() + OcrWorkerManager for both gzip and raw
+  for (const variant of [
+    { name: 'gzip', payload: engGz },
+    { name: 'raw', payload: engRaw },
+  ]) {
+    let fetchCount = 0;
+    const cache = new OcrModelCache({
+      fetcher: async () => {
+        fetchCount++;
+        return new Response(variant.payload, { status: 200 });
+      },
+    });
+    const first = await cache.ensureModel('eng');
+    assert.equal(first.ok, true, `${variant.name} ensureModel should succeed`);
+    assert.equal(first.cached, false);
+    assert.equal(fetchCount, 1);
+
+    // Second call must reuse cached model without fetching again
+    const second = await cache.ensureModel('eng');
+    assert.equal(second.ok, true);
+    assert.equal(second.cached, true);
+    assert.equal(fetchCount, 1);
+
+    const wm = new OcrWorkerManager({
+      modelCache: cache,
+      createWorkerImpl: async (langSpec) =>
+        createWorker(langSpec, 1, {
+          langPath: 'node_modules/@tesseract.js-data/eng/4.0.0_best_int',
+          cacheMethod: 'none',
+        }),
+    });
+    try {
+      const rec = await wm.recognize(bmp, { languages: ['eng'], psm: 'single_word' });
+      assert.equal(rec.ok, true);
+      assert.ok(rec.raw?.data?.text?.toUpperCase().includes('HI'));
+    } finally {
+      await wm.terminate();
+    }
+  }
+});
+
+test('OcrWorkerManager preserves underlying error messages and initialization stages across Error, string, and ErrorEvent payloads', async () => {
+  assert.equal(
+    formatOcrWorkerError('importScripts failed for relaxedsimd', 'worker_creation'),
+    'importScripts failed for relaxedsimd',
+  );
+  assert.equal(
+    formatOcrWorkerError(
+      { type: 'error', error: { message: 'WASM instantiate failed' } },
+      'wasm_initialization',
+    ),
+    'WASM instantiate failed',
+  );
+
+  // Worker creation failure with ErrorEvent-like payload
+  const wmWasm = new OcrWorkerManager({
+    createWorkerImpl: async () => {
+      throw {
+        type: 'error',
+        error: {
+          message:
+            "NetworkError: Failed to execute 'importScripts' on 'WorkerGlobalScope'",
+        },
+      };
+    },
+  });
+  const wasmRes = await wmWasm.recognize(
+    { data: new Uint8ClampedArray(4), width: 1, height: 1 },
+    { languages: ['eng'] },
+  );
+  assert.equal(wasmRes.ok, false);
+  assert.equal(wasmRes.stage, 'wasm_initialization');
+  assert.match(wasmRes.error, /importScripts/);
+
+  // Model integrity failure stage
+  const badCache = new OcrModelCache({
+    fetcher: async () => new Response(new Uint8Array(256), { status: 200 }),
+  });
+  const wmIntegrity = new OcrWorkerManager({ modelCache: badCache });
+  const integrityRes = await wmIntegrity.recognize(
+    { data: new Uint8ClampedArray(4), width: 1, height: 1 },
+    { languages: ['eng'] },
+  );
+  assert.equal(integrityRes.ok, false);
+  assert.equal(integrityRes.stage, 'integrity_validation');
+  assert.match(integrityRes.error, /size|gzip|SHA-256/i);
 });

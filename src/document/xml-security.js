@@ -1,4 +1,5 @@
-import { unzipSync, strFromU8 } from 'fflate';
+import { strFromU8 } from 'fflate';
+import { unpackDocxEntries } from './docx-zip.js';
 import { DOCUMENT_LIMITS } from './limits.js';
 
 const OLE2_MAGIC = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
@@ -26,6 +27,7 @@ function isUnsafeZipPath(name) {
   if (name.startsWith('/') || name.startsWith('\\') || /^[a-zA-Z]:/.test(name)) {
     return true;
   }
+  if (/[\u0000-\u001f\u007f]/.test(name)) return true;
   const normalized = name.replace(/\\/g, '/');
   const parts = normalized.split('/');
   return parts.some((p) => p === '..');
@@ -64,40 +66,9 @@ export function validateAndUnpackDocxZip(bytes, fileName = '') {
     return { ok: false, error: 'Invalid DOCX file: missing ZIP package signature.' };
   }
 
-  let entryCount = 0;
-  let totalUncompressed = 0;
-
   let entries;
   try {
-    entries = unzipSync(bytes, {
-      filter(file) {
-        entryCount++;
-        if (entryCount > DOCUMENT_LIMITS.maxDocxEntries) {
-          throw new Error(
-            `DOCX package exceeds maximum entry count (${DOCUMENT_LIMITS.maxDocxEntries}).`,
-          );
-        }
-        if (isUnsafeZipPath(file.name)) {
-          throw new Error(`Unsafe ZIP entry path rejected: ${file.name}`);
-        }
-        const origSize = Number(file.originalSize) || 0;
-        const compSize = Number(file.size) || 0;
-        if (origSize > DOCUMENT_LIMITS.maxDocxUncompressedBytes) {
-          throw new Error('DOCX entry exceeds maximum uncompressed size limit.');
-        }
-        if (
-          compSize > 0 &&
-          origSize / compSize > DOCUMENT_LIMITS.maxZipCompressionRatio
-        ) {
-          throw new Error('DOCX entry rejected due to excessive ZIP compression ratio.');
-        }
-        totalUncompressed += origSize;
-        if (totalUncompressed > DOCUMENT_LIMITS.maxDocxUncompressedBytes) {
-          throw new Error('DOCX package exceeds total uncompressed size limit.');
-        }
-        return true;
-      },
-    });
+    entries = unpackDocxEntries(bytes, isUnsafeZipPath);
   } catch (err) {
     return {
       ok: false,
@@ -105,16 +76,7 @@ export function validateAndUnpackDocxZip(bytes, fileName = '') {
     };
   }
 
-  // Check actual extracted byte totals as well
-  let actualUncompressed = 0;
   for (const [name, data] of Object.entries(entries)) {
-    if (isUnsafeZipPath(name)) {
-      return { ok: false, error: `Unsafe ZIP entry path rejected: ${name}` };
-    }
-    actualUncompressed += data.length;
-    if (actualUncompressed > DOCUMENT_LIMITS.maxDocxUncompressedBytes) {
-      return { ok: false, error: 'DOCX package exceeds total uncompressed size limit.' };
-    }
     const lower = name.toLowerCase();
     if (lower.includes('vbaproject.bin') || lower.endsWith('.bin')) {
       if (lower.includes('vba')) {
@@ -158,19 +120,33 @@ export function validateAndUnpackDocxZip(bytes, fileName = '') {
   return { ok: true, entries };
 }
 
+function decodeXmlCodePoint(value, radix) {
+  const point = parseInt(value, radix);
+  if (
+    point === 9 ||
+    point === 10 ||
+    point === 13 ||
+    (point >= 0x20 && point <= 0xd7ff) ||
+    (point >= 0xe000 && point <= 0xfffd) ||
+    (point >= 0x10000 && point <= 0x10ffff)
+  )
+    return String.fromCodePoint(point);
+  throw new Error('Invalid XML numeric character reference.');
+}
+
 function decodeXmlEntities(str) {
   return String(str || '')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => decodeXmlCodePoint(d, 10))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => decodeXmlCodePoint(h, 16))
     .replace(/&amp;/g, '&');
 }
 
 function parseXmlAttrs(attrStr) {
-  const attrs = {};
+  const attrs = Object.create(null);
   const re = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
   let m;
   while ((m = re.exec(attrStr)) !== null) {
@@ -190,7 +166,11 @@ export function parseXmlBounded(xmlString, maxDepth = DOCUMENT_LIMITS.maxXmlDept
     /<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<\/([^\s>]+)\s*>|<([^\s/>]+)([^>]*?)(\/?)>|([^<]+)/g;
 
   let m;
+  let tokenCount = 0;
   while ((m = tokenRe.exec(src)) !== null) {
+    if (++tokenCount > DOCUMENT_LIMITS.maxNodeCount * 10) {
+      throw new Error('XML exceeds token count limit.');
+    }
     const parent = stack[stack.length - 1];
     if (m[1] !== undefined) {
       // CDATA

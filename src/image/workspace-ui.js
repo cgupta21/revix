@@ -10,7 +10,12 @@ import {
   computeResizeDimensions,
   resolveAspectRatio,
 } from './geometry.js';
-import { IMAGE_LIMITS, formatBytes, validateImageInput } from './limits.js';
+import {
+  IMAGE_LIMITS,
+  formatBytes,
+  validateImageDimensions,
+  validateImageInput,
+} from './limits.js';
 import { LOCAL_FONT_FAMILIES, hitTestObject } from './objects.js';
 import { compositeDocumentToCanvas, releaseSurface } from './renderer.js';
 
@@ -1213,7 +1218,11 @@ export function createImageWorkspaceController({
       const file = overlayInput.files?.[0];
       overlayInput.value = '';
       if (!file || !session.isLoaded) return;
+      const generation = session.generation;
+      let url;
       try {
+        if (file.size > IMAGE_LIMITS.maxOverlayAssetBytes)
+          throw new Error('Overlay image exceeds the file size limit.');
         const bytes = new Uint8Array(await file.arrayBuffer());
         const check = validateImageInput({
           bytes,
@@ -1224,11 +1233,13 @@ export function createImageWorkspaceController({
           setStatus(check.error);
           return;
         }
-        const url = URL.createObjectURL(new Blob([bytes], { type: check.mime }));
+        url = URL.createObjectURL(new Blob([bytes], { type: check.mime }));
         const img = new Image();
         img.src = url;
         await img.decode();
-        URL.revokeObjectURL(url);
+        if (generation !== session.generation || !session.isLoaded) return;
+        const dimensions = validateImageDimensions(img.naturalWidth, img.naturalHeight);
+        if (!dimensions.valid) throw new Error(dimensions.error);
         const assetId = session.registerOverlayAsset({
           bytes,
           element: img,
@@ -1250,6 +1261,8 @@ export function createImageWorkspaceController({
         onDocumentMutated('Image overlay added');
       } catch (err) {
         setStatus(err.message || 'Unable to load overlay image');
+      } finally {
+        if (url) URL.revokeObjectURL(url);
       }
     });
 

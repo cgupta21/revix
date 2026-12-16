@@ -152,6 +152,9 @@
               </div>
             </div>
             <div class="workspace-actions">
+              <button class="secondary compact" id="offline-open-btn" type="button">
+                Offline
+              </button>
               <button class="secondary compact" id="doc-new">New doc</button>
               <button class="secondary compact" id="ocr-open-tool">OCR</button>
               <button class="secondary compact" id="sample">Sample</button>
@@ -4181,6 +4184,80 @@
               </button>
             </div>
           </form>
+        </dialog>
+        <dialog aria-labelledby="offline-title" class="pf-dialog" id="dialog-offline">
+          <div class="offline-dialog-body">
+            <h3 id="offline-title">Offline Access &amp; PWA</h3>
+            <p class="dialog-note">
+              Only REVIX application assets and verified OCR models are cached. User
+              documents, images, and exports are never stored automatically.
+            </p>
+            <div class="doc-grid-2">
+              <span class="muted"
+                >Network: <strong id="offline-net-status">Online</strong></span
+              >
+              <button class="subtle compact-btn" id="pwa-install-btn" type="button">
+                Install REVIX App
+              </button>
+            </div>
+            <p class="muted" id="pwa-install-note"></p>
+            <div class="doc-panel-section">
+              <div class="sidebar-label">FEATURE READINESS</div>
+              <div class="muted">
+                Essential Shell: <strong id="offline-ready-essential">—</strong>
+              </div>
+              <div class="muted">
+                PDF, Image &amp; Doc Editors:
+                <strong id="offline-ready-editors">—</strong>
+              </div>
+              <div class="muted">
+                OCR &amp; English Model: <strong id="offline-ready-ocr">—</strong>
+              </div>
+            </div>
+            <div class="doc-find-actions">
+              <button class="primary compact-btn" id="offline-prepare-all" type="button">
+                Prepare all offline
+              </button>
+              <button
+                class="subtle compact-btn"
+                id="offline-prepare-editors"
+                type="button"
+              >
+                Editors only
+              </button>
+              <button class="subtle compact-btn" id="offline-prepare-ocr" type="button">
+                OCR only
+              </button>
+              <button
+                class="subtle compact-btn"
+                disabled=""
+                id="offline-cancel-btn"
+                type="button"
+              >
+                Cancel
+              </button>
+            </div>
+            <progress id="offline-progress-bar" max="100" value="0"></progress>
+            <div aria-live="polite" class="muted" id="offline-progress-label">Ready</div>
+            <div class="muted" id="offline-storage-summary">App cache: 0 B</div>
+            <div class="muted" id="offline-ocr-storage-summary">
+              OCR language cache: 0 model(s)
+            </div>
+            <div class="doc-find-actions" hidden="" id="offline-update-banner">
+              <span class="muted">A new REVIX update is ready.</span>
+              <button class="primary compact-btn" id="offline-apply-update" type="button">
+                Update instructions
+              </button>
+            </div>
+            <div class="dialog-actions">
+              <button class="subtle compact-btn" id="offline-clear-btn" type="button">
+                Clear downloaded assets
+              </button>
+              <button class="secondary compact" id="offline-close-btn" type="button">
+                Close
+              </button>
+            </div>
+          </div>
         </dialog>
       </section>
     </main>

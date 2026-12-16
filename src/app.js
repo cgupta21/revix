@@ -1,15 +1,6 @@
 import { mountLaser } from './animation.js';
-import { ImageDocumentSession } from './image/document.js';
 import { IMAGE_LIMITS } from './image/limits.js';
-import { createImageWorkspaceController } from './image/workspace-ui.js';
-import { createAnnotationController } from './pdf/annotations/panel-ui.js';
-import { createCustomizationController } from './pdf/customization/customize-ui.js';
-import { createContentEditorController } from './pdf/editor/editor-ui.js';
-import { createGeometryController } from './pdf/geometry/geometry-ui.js';
 import { PDF_LIMITS, formatBytes, sanitizeFilename } from './pdf/limits.js';
-import { createOrganizerController } from './pdf/organizer-ui.js';
-import { createSignFillController } from './pdf/signatures/sign-fill-ui.js';
-import { PdfWorkspaceSession } from './pdf/workspace-session.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -52,8 +43,38 @@ PRIVACY
 Your files are not uploaded by this application.
 `;
 
-const pdfSession = new PdfWorkspaceSession();
-const imageSession = new ImageDocumentSession();
+let pdfSession = null;
+let imageSession = null;
+let imageController = null;
+let imageEnginePromise = null;
+
+async function ensureImageEngine() {
+  if (!imageEnginePromise) {
+    imageEnginePromise = Promise.all([
+      import('./image/document.js'),
+      import('./image/workspace-ui.js'),
+    ]).catch((err) => {
+      imageEnginePromise = null;
+      throw err;
+    });
+  }
+  const [{ ImageDocumentSession }, { createImageWorkspaceController }] =
+    await imageEnginePromise;
+  if (!imageSession) {
+    imageSession = new ImageDocumentSession();
+  }
+  if (!imageController) {
+    imageController = createImageWorkspaceController({
+      session: imageSession,
+      getContentEl: () => content,
+      getScrollEl: () => editorScroll,
+      setStatus: (msg) => setStatus(msg),
+      syncChrome: () => syncWorkspaceChrome(),
+      downloadBlob: (blob, name) => downloadBlob(blob, name),
+    });
+  }
+  return { imageSession, imageController };
+}
 let current = { kind: 'text', name: 'Sample report.txt', text: SAMPLE_TEXT };
 let objectUrl = null;
 let zoom = 100;
@@ -67,15 +88,6 @@ let pdfTextLayerEl = null;
 const content = $('#editor-content');
 const thumbnailsEl = $('#pdf-thumbnails');
 const editorScroll = $('#editor-scroll');
-
-const imageController = createImageWorkspaceController({
-  session: imageSession,
-  getContentEl: () => content,
-  getScrollEl: () => editorScroll,
-  setStatus: (msg) => setStatus(msg),
-  syncChrome: () => syncWorkspaceChrome(),
-  downloadBlob: (blob, name) => downloadBlob(blob, name),
-});
 
 let docEnginePromise = null;
 let docSession = null;
@@ -178,7 +190,7 @@ async function openOcrMode({ fromCurrentImage = false, fromCurrentPdf = false } 
   const token = ++generation;
   let carried = null;
   let carriedPdf = null;
-  if (fromCurrentImage && current.kind === 'image' && imageSession.isLoaded) {
+  if (fromCurrentImage && current.kind === 'image' && imageSession?.isLoaded) {
     const rendered = imageSession.renderToCanvas?.({ includeSelection: false });
     const orig = imageSession.originalCanvas;
     if (rendered) {
@@ -197,7 +209,7 @@ async function openOcrMode({ fromCurrentImage = false, fromCurrentPdf = false } 
         originalRgba: oData,
       };
     }
-  } else if (fromCurrentPdf && current.kind === 'pdf' && pdfSession.isLoaded) {
+  } else if (fromCurrentPdf && current.kind === 'pdf' && pdfSession?.isLoaded) {
     const { resolveWorkspacePdfBytes } = await import('./ocr/pdf-source.js');
     const summary = pdfSession.getOcrSourceSummary();
     let sourceChoice = 'edited';
@@ -227,9 +239,10 @@ async function openOcrMode({ fromCurrentImage = false, fromCurrentPdf = false } 
       sourceChoice: resolved.sourceChoice,
     };
   }
-  await pdfSession.close();
-  imageController.unmountStage();
-  imageSession.close();
+  await pdfSession?.close();
+  clearPdfStageDom();
+  imageController?.unmountStage();
+  imageSession?.close();
   closeDocumentMode();
   closeOcrMode();
   if (token !== generation) return;
@@ -281,6 +294,12 @@ function clearPdfCanvas() {
   }
 }
 
+function clearPdfStageDom() {
+  clearPdfCanvas();
+  content.replaceChildren();
+  thumbnailsEl.replaceChildren();
+}
+
 function getViewportDimensions() {
   const styles = getComputedStyle(editorScroll);
   const padX =
@@ -300,7 +319,7 @@ function setTextOrImageZoom(next) {
 }
 
 function updatePdfControls() {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   const summary = pdfSession.getSummary();
@@ -410,11 +429,11 @@ async function renderPdfPage() {
 }
 
 function buildPdfStage({ loadingText = '', errorText = '' } = {}) {
-  contentEditor.detachOverlay();
-  annotationUi.detachLayers();
-  geometryUi.detachOverlay();
-  customizeUi.detachLayer();
-  signFillUi.detachLayer();
+  contentEditor?.detachOverlay();
+  annotationUi?.detachLayers();
+  geometryUi?.detachOverlay();
+  customizeUi?.detachLayer();
+  signFillUi?.detachLayer();
   content.replaceChildren();
   content.style.zoom = '';
   clearPdfCanvas();
@@ -438,12 +457,12 @@ function buildPdfStage({ loadingText = '', errorText = '' } = {}) {
   const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svgOverlay.setAttribute('class', 'pdf-editor-overlay');
   svgOverlay.id = 'pdf-editor-overlay';
-  contentEditor.attachOverlay(svgOverlay);
+  contentEditor?.attachOverlay(svgOverlay);
 
   const annLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   annLayer.setAttribute('class', 'pdf-annotation-layer');
   annLayer.id = 'pdf-annotation-layer';
-  annotationUi.attachLayers(annLayer, textLayer);
+  annotationUi?.attachLayers(annLayer, textLayer);
 
   const overlay = document.createElement('div');
   overlay.className = 'pdf-state-overlay';
@@ -473,17 +492,17 @@ function buildPdfStage({ loadingText = '', errorText = '' } = {}) {
   const cropLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   cropLayer.setAttribute('class', 'pdf-crop-layer');
   cropLayer.id = 'pdf-crop-layer';
-  geometryUi.attachOverlay(cropLayer);
+  geometryUi?.attachOverlay(cropLayer);
 
   const custLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   custLayer.setAttribute('class', 'pdf-customization-layer');
   custLayer.id = 'pdf-customization-layer';
-  customizeUi.attachLayer(custLayer);
+  customizeUi?.attachLayer(custLayer);
 
   const signLayer = document.createElement('div');
   signLayer.className = 'pdf-sign-layer';
   signLayer.id = 'pdf-sign-layer';
-  signFillUi.attachLayer(signLayer);
+  signFillUi?.attachLayer(signLayer);
 
   frame.append(canvas, custLayer, textLayer, annLayer, svgOverlay, signLayer, cropLayer);
   stage.append(overlay, frame);
@@ -512,7 +531,7 @@ function buildViewerThumbnails() {
 
     button.append(thumbCanvas, label);
     button.addEventListener('click', () => {
-      if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+      if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
         return;
       }
       pdfSession.setPage(descriptor.pageNumber);
@@ -531,8 +550,8 @@ function syncWorkspaceChrome() {
   const isText = current.kind === 'text';
   const isDoc = current.kind === 'document';
   const isOcr = current.kind === 'ocr';
-  const pdfReady = isPdf && pdfSession.isLoaded && !isOpeningPdf;
-  const imageReady = isImage && imageSession.isLoaded;
+  const pdfReady = Boolean(isPdf && pdfSession?.isLoaded && !isOpeningPdf);
+  const imageReady = Boolean(isImage && imageSession?.isLoaded);
   const docReady = Boolean(isDoc && docSession?.state && !docSession?.closed);
   const ocrReady = Boolean(isOcr && ocrSession && !ocrSession.closed);
   const isOrganizer = pdfReady && pdfSession.viewMode === 'organizer';
@@ -545,7 +564,7 @@ function syncWorkspaceChrome() {
   $('#file-name').textContent = current.name;
   $('#property-type').textContent = current.kind.toUpperCase();
   $('#property-size').textContent = formatBytes(
-    isPdf && pdfSession.isLoaded
+    isPdf && pdfSession?.isLoaded
       ? pdfSession.getSummary().aggregateSize
       : (current.file?.size ?? new Blob([current.text || '']).size),
   );
@@ -693,7 +712,7 @@ function confirmDiscardUnsaved(message) {
 }
 
 function syncHistoryUi() {
-  const ready = current.kind === 'pdf' && pdfSession.isLoaded;
+  const ready = Boolean(current.kind === 'pdf' && pdfSession?.isLoaded);
   $('#pdf-undo').disabled = !ready || !pdfSession.canUndo;
   $('#pdf-redo').disabled = !ready || !pdfSession.canRedo;
   $('#pdf-reset-original').disabled = !ready || !pdfSession.canUndo;
@@ -745,95 +764,178 @@ function syncHistoryUi() {
   }
 }
 
-const contentEditor = createContentEditorController({
-  $,
-  pdfSession,
-  setStatus,
-  onMutated: async (statusMessage) => {
-    syncWorkspaceChrome();
-    updatePdfControls();
-    syncHistoryUi();
-    contentEditor.refresh();
-    contentEditor.releaseUnusedAssets();
-    setStatus(statusMessage);
-  },
-});
+let contentEditor = null;
+let annotationUi = null;
+let geometryUi = null;
+let customizeUi = null;
+let signFillUi = null;
+let organizer = null;
+let pdfEnginePromise = null;
 
-const annotationUi = createAnnotationController({
-  $,
-  pdfSession,
-  setStatus,
-  onMutated: async (statusMessage) => {
-    syncWorkspaceChrome();
-    updatePdfControls();
-    syncHistoryUi();
-    annotationUi.refresh();
-    setStatus(statusMessage);
-  },
-  onNavigateToPage: async (pageNumber) => {
-    pdfSession.setPage(pageNumber);
-    await renderPdfPage();
-  },
-});
-
-const geometryUi = createGeometryController({
-  $,
-  pdfSession,
-  setStatus,
-  onMutated: async (statusMessage) => {
-    await applyRestoredHistoryState(statusMessage);
-  },
-  onCancelMode: async () => {
-    if (pdfSession.geometryMode) {
-      await toggleGeometryMode();
-    }
-  },
-});
-
-const customizeUi = createCustomizationController({
-  $,
-  pdfSession,
-  setStatus,
-  onMutated: async (statusMessage) => {
-    await applyRestoredHistoryState(statusMessage);
-  },
-  onCancelMode: async () => {
-    if (pdfSession.customizeMode) {
-      await toggleCustomizeMode();
-    }
-  },
-});
-
-const signFillUi = createSignFillController({
-  $,
-  pdfSession,
-  setStatus,
-  onMutated: async (statusMessage) => {
-    await applyRestoredHistoryState(statusMessage);
-  },
-  onNavigateToPage: async (pageNumber) => {
-    pdfSession.setPage(pageNumber);
-    await renderPdfPage();
-  },
-});
+async function ensurePdfEngine() {
+  if (!pdfEnginePromise) {
+    pdfEnginePromise = Promise.all([
+      import('./pdf/workspace-session.js'),
+      import('./pdf/editor/editor-ui.js'),
+      import('./pdf/annotations/panel-ui.js'),
+      import('./pdf/geometry/geometry-ui.js'),
+      import('./pdf/customization/customize-ui.js'),
+      import('./pdf/signatures/sign-fill-ui.js'),
+      import('./pdf/organizer-ui.js'),
+    ]).catch((err) => {
+      pdfEnginePromise = null;
+      throw err;
+    });
+  }
+  const [
+    { PdfWorkspaceSession },
+    { createContentEditorController },
+    { createAnnotationController },
+    { createGeometryController },
+    { createCustomizationController },
+    { createSignFillController },
+    { createOrganizerController },
+  ] = await pdfEnginePromise;
+  if (!pdfSession) {
+    pdfSession = new PdfWorkspaceSession();
+  }
+  if (!contentEditor) {
+    contentEditor = createContentEditorController({
+      $,
+      pdfSession,
+      setStatus,
+      onMutated: async (statusMessage) => {
+        syncWorkspaceChrome();
+        updatePdfControls();
+        syncHistoryUi();
+        contentEditor.refresh();
+        contentEditor.releaseUnusedAssets();
+        setStatus(statusMessage);
+      },
+    });
+  }
+  if (!annotationUi) {
+    annotationUi = createAnnotationController({
+      $,
+      pdfSession,
+      setStatus,
+      onMutated: async (statusMessage) => {
+        syncWorkspaceChrome();
+        updatePdfControls();
+        syncHistoryUi();
+        annotationUi.refresh();
+        setStatus(statusMessage);
+      },
+      onNavigateToPage: async (pageNumber) => {
+        pdfSession.setPage(pageNumber);
+        await renderPdfPage();
+      },
+    });
+  }
+  if (!geometryUi) {
+    geometryUi = createGeometryController({
+      $,
+      pdfSession,
+      setStatus,
+      onMutated: async (statusMessage) => {
+        await applyRestoredHistoryState(statusMessage);
+      },
+      onCancelMode: async () => {
+        if (pdfSession?.geometryMode) {
+          await toggleGeometryMode();
+        }
+      },
+    });
+  }
+  if (!customizeUi) {
+    customizeUi = createCustomizationController({
+      $,
+      pdfSession,
+      setStatus,
+      onMutated: async (statusMessage) => {
+        await applyRestoredHistoryState(statusMessage);
+      },
+      onCancelMode: async () => {
+        if (pdfSession?.customizeMode) {
+          await toggleCustomizeMode();
+        }
+      },
+    });
+  }
+  if (!signFillUi) {
+    signFillUi = createSignFillController({
+      $,
+      pdfSession,
+      setStatus,
+      onMutated: async (statusMessage) => {
+        await applyRestoredHistoryState(statusMessage);
+      },
+      onNavigateToPage: async (pageNumber) => {
+        pdfSession.setPage(pageNumber);
+        await renderPdfPage();
+      },
+    });
+  }
+  if (!organizer) {
+    organizer = createOrganizerController({
+      $,
+      pdfSession,
+      setStatus,
+      downloadBlob,
+      onDocumentMutated: async (statusMessage) => {
+        syncWorkspaceChrome();
+        updatePdfControls();
+        syncHistoryUi();
+        if (pdfSession.viewMode === 'organizer') {
+          organizer.renderGrid();
+        } else {
+          buildViewerThumbnails();
+          await renderPdfPage();
+          pdfSession.renderAllThumbnails(pdfSession.generation).catch(() => {});
+        }
+        setStatus(statusMessage);
+      },
+      onSwitchToViewer: async () => {
+        if (!pdfSession?.isLoaded) {
+          return;
+        }
+        pdfSession.setViewMode('viewer');
+        syncWorkspaceChrome();
+        buildViewerThumbnails();
+        await renderPdfPage();
+        pdfSession.renderAllThumbnails(pdfSession.generation).catch(() => {});
+        setStatus(`Page ${pdfSession.currentPage} of ${pdfSession.pageCount}`);
+      },
+    });
+  }
+  return {
+    pdfSession,
+    contentEditor,
+    annotationUi,
+    geometryUi,
+    customizeUi,
+    signFillUi,
+    organizer,
+  };
+}
 
 async function applyRestoredHistoryState(statusMessage) {
   const statusToken = statusGeneration;
   syncWorkspaceChrome();
   updatePdfControls();
   syncHistoryUi();
-  contentEditor.releaseUnusedAssets();
-  geometryUi.resetPending();
-  if (pdfSession.viewMode === 'organizer') {
-    organizer.renderGrid();
-  } else {
+  contentEditor?.releaseUnusedAssets();
+  geometryUi?.resetPending();
+  if (pdfSession?.viewMode === 'organizer') {
+    organizer?.renderGrid();
+  } else if (pdfSession) {
     buildViewerThumbnails();
     await renderPdfPage();
-    contentEditor.refresh();
-    annotationUi.refresh();
-    geometryUi.refresh();
-    customizeUi.refresh();
-    signFillUi.refresh();
+    contentEditor?.refresh();
+    annotationUi?.refresh();
+    geometryUi?.refresh();
+    customizeUi?.refresh();
+    signFillUi?.refresh();
     pdfSession.renderAllThumbnails(pdfSession.generation).catch(() => {});
   }
   if (statusToken === statusGeneration) {
@@ -841,39 +943,8 @@ async function applyRestoredHistoryState(statusMessage) {
   }
 }
 
-const organizer = createOrganizerController({
-  $,
-  pdfSession,
-  setStatus,
-  downloadBlob,
-  onDocumentMutated: async (statusMessage) => {
-    syncWorkspaceChrome();
-    updatePdfControls();
-    syncHistoryUi();
-    if (pdfSession.viewMode === 'organizer') {
-      organizer.renderGrid();
-    } else {
-      buildViewerThumbnails();
-      await renderPdfPage();
-      pdfSession.renderAllThumbnails(pdfSession.generation).catch(() => {});
-    }
-    setStatus(statusMessage);
-  },
-  onSwitchToViewer: async () => {
-    if (!pdfSession.isLoaded) {
-      return;
-    }
-    pdfSession.setViewMode('viewer');
-    syncWorkspaceChrome();
-    buildViewerThumbnails();
-    await renderPdfPage();
-    pdfSession.renderAllThumbnails(pdfSession.generation).catch(() => {});
-    setStatus(`Page ${pdfSession.currentPage} of ${pdfSession.pageCount}`);
-  },
-});
-
 async function switchToOrganizer() {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   pdfSession.setViewMode('organizer');
@@ -887,7 +958,7 @@ function drawTextOrImage() {
   content.replaceChildren();
   clearPdfCanvas();
   thumbnailsEl.replaceChildren();
-  imageController.unmountStage();
+  imageController?.unmountStage();
   syncWorkspaceChrome();
 
   if (current.kind === 'text') {
@@ -902,8 +973,8 @@ function drawTextOrImage() {
     });
     content.append(editor);
     setTextOrImageZoom(100);
-  } else if (current.kind === 'image' && imageSession.isLoaded) {
-    imageController.mountStage();
+  } else if (current.kind === 'image' && imageSession?.isLoaded) {
+    imageController?.mountStage();
     syncWorkspaceChrome();
   }
 }
@@ -912,22 +983,25 @@ async function openPdfFile(file, token) {
   isOpeningPdf = true;
   closeDocumentMode();
   closeOcrMode();
-  imageController.unmountStage();
-  imageSession.close();
-  await pdfSession.close();
+  imageController?.unmountStage();
+  imageSession?.close();
+  await pdfSession?.close();
   revokeObjectUrl();
   current = { kind: 'pdf', file, name: file.name, text: '' };
   syncWorkspaceChrome();
-  const { overlay, frame } = buildPdfStage({ loadingText: 'Loading PDF locally…' });
   setStatus('Loading PDF…');
 
   try {
-    const buffer = await file.arrayBuffer();
+    const [{ pdfSession: activePdfSession }, buffer] = await Promise.all([
+      ensurePdfEngine(),
+      file.arrayBuffer(),
+    ]);
     if (token !== generation) {
       return;
     }
+    const { overlay, frame } = buildPdfStage({ loadingText: 'Loading PDF locally…' });
     const bytes = new Uint8Array(buffer);
-    const summary = await pdfSession.open(bytes, {
+    const summary = await activePdfSession.open(bytes, {
       fileName: file.name,
       fileSize: file.size,
       onProgress: ({ fraction }) => {
@@ -964,7 +1038,7 @@ async function openPdfFile(file, token) {
       return;
     }
     isOpeningPdf = false;
-    await pdfSession.close();
+    await pdfSession?.close();
     syncWorkspaceChrome();
     const message = error?.message || 'Unable to open this PDF file.';
     buildPdfStage({ errorText: message });
@@ -987,7 +1061,7 @@ async function runOpenFile(file, token) {
   if (token !== generation) {
     return;
   }
-  if (current.kind === 'pdf' && pdfSession.hasUnsavedChanges) {
+  if (current.kind === 'pdf' && pdfSession?.hasUnsavedChanges) {
     const ok = await confirmDiscardUnsaved(
       'You have unsaved PDF changes. Discard them and open the new file?',
     );
@@ -995,7 +1069,7 @@ async function runOpenFile(file, token) {
       return;
     }
   }
-  if (current.kind === 'image' && imageSession.hasUnsavedChanges) {
+  if (current.kind === 'image' && imageSession?.hasUnsavedChanges) {
     const ok = await confirmDiscardUnsaved(
       'You have unsaved image changes. Discard them and open the new file?',
     );
@@ -1031,7 +1105,7 @@ async function runOpenFile(file, token) {
     const limitMiB = Math.round(PDF_LIMITS.maxFileSizeBytes / (1024 * 1024));
     const message = `File exceeds the ${limitMiB} MiB limit.`;
     if (kind === 'pdf') {
-      await pdfSession.close();
+      await pdfSession?.close();
       revokeObjectUrl();
       current = { kind: 'pdf', file, name: file.name, text: '' };
       syncWorkspaceChrome();
@@ -1076,10 +1150,11 @@ async function runOpenFile(file, token) {
         setStatus(res.error || 'Unable to open this document');
         return;
       }
-      await pdfSession.close();
+      await pdfSession?.close();
+      clearPdfStageDom();
       revokeObjectUrl();
-      imageController.unmountStage();
-      imageSession.close();
+      imageController?.unmountStage();
+      imageSession?.close();
       closeOcrMode();
       if (hadActiveDoc) {
         closeDocumentMode();
@@ -1092,15 +1167,19 @@ async function runOpenFile(file, token) {
       return;
     }
     if (kind === 'image') {
-      await pdfSession.close();
+      await pdfSession?.close();
       revokeObjectUrl();
       closeDocumentMode();
       closeOcrMode();
-      imageController.unmountStage();
+      imageController?.unmountStage();
       current = { kind: 'image', file, name: file.name, text: '' };
       syncWorkspaceChrome();
       setStatus('Loading image…');
-      const summary = await imageSession.openFromFile(file);
+      const { imageSession: activeImageSession } = await ensureImageEngine();
+      if (token !== generation) {
+        return;
+      }
+      const summary = await activeImageSession.openFromFile(file);
       if (token !== generation || !summary) {
         return;
       }
@@ -1112,11 +1191,11 @@ async function runOpenFile(file, token) {
     if (token !== generation) {
       return;
     }
-    await pdfSession.close();
+    await pdfSession?.close();
     closeDocumentMode();
     closeOcrMode();
-    imageController.unmountStage();
-    imageSession.close();
+    imageController?.unmountStage();
+    imageSession?.close();
     revokeObjectUrl();
     imageRotation = 0;
     current = { kind, file, name: file.name, text };
@@ -1125,7 +1204,7 @@ async function runOpenFile(file, token) {
   } catch (error) {
     if (token === generation) {
       if (kind === 'image') {
-        imageSession.close();
+        imageSession?.close();
         syncWorkspaceChrome();
       }
       setStatus(error?.message || 'Unable to read this file');
@@ -1143,7 +1222,7 @@ async function exportFile() {
     return;
   }
 
-  if (current.kind === 'image' && imageSession.isLoaded) {
+  if (current.kind === 'image' && imageSession?.isLoaded) {
     try {
       await imageController.handleExport();
     } catch (error) {
@@ -1162,7 +1241,7 @@ async function exportFile() {
     return;
   }
 
-  if (current.kind === 'pdf' && pdfSession.isLoaded) {
+  if (current.kind === 'pdf' && pdfSession?.isLoaded) {
     try {
       if (pdfSession.hasSignedSignatures && pdfSession.canUndo) {
         const proceed = await confirmDiscardUnsaved(
@@ -1202,7 +1281,7 @@ input.addEventListener('change', () => {
 });
 
 $('#sample').addEventListener('click', async () => {
-  if (current.kind === 'pdf' && pdfSession.hasUnsavedChanges) {
+  if (current.kind === 'pdf' && pdfSession?.hasUnsavedChanges) {
     const ok = await confirmDiscardUnsaved(
       'You have unsaved PDF changes. Discard them and restore the sample document?',
     );
@@ -1210,7 +1289,7 @@ $('#sample').addEventListener('click', async () => {
       return;
     }
   }
-  if (current.kind === 'image' && imageSession.hasUnsavedChanges) {
+  if (current.kind === 'image' && imageSession?.hasUnsavedChanges) {
     const ok = await confirmDiscardUnsaved(
       'You have unsaved image changes. Discard them and restore the sample document?',
     );
@@ -1227,11 +1306,11 @@ $('#sample').addEventListener('click', async () => {
     }
   }
   const token = ++generation;
-  await pdfSession.close();
+  await pdfSession?.close();
   closeDocumentMode();
   closeOcrMode();
-  imageController.unmountStage();
-  imageSession.close();
+  imageController?.unmountStage();
+  imageSession?.close();
   if (token !== generation) {
     return;
   }
@@ -1243,13 +1322,13 @@ $('#sample').addEventListener('click', async () => {
 });
 
 $('#doc-new').addEventListener('click', async () => {
-  if (current.kind === 'pdf' && pdfSession.hasUnsavedChanges) {
+  if (current.kind === 'pdf' && pdfSession?.hasUnsavedChanges) {
     const ok = await confirmDiscardUnsaved(
       'You have unsaved PDF changes. Discard them and create a new document?',
     );
     if (!ok) return;
   }
-  if (current.kind === 'image' && imageSession.hasUnsavedChanges) {
+  if (current.kind === 'image' && imageSession?.hasUnsavedChanges) {
     const ok = await confirmDiscardUnsaved(
       'You have unsaved image changes. Discard them and create a new document?',
     );
@@ -1262,9 +1341,10 @@ $('#doc-new').addEventListener('click', async () => {
     if (!ok) return;
   }
   const token = ++generation;
-  await pdfSession.close();
-  imageController.unmountStage();
-  imageSession.close();
+  await pdfSession?.close();
+  clearPdfStageDom();
+  imageController?.unmountStage();
+  imageSession?.close();
   closeDocumentMode();
   closeOcrMode();
   if (token !== generation) return;
@@ -1306,7 +1386,7 @@ $('#rotate').addEventListener('click', () => {
 });
 
 $('#pdf-rotate-preview').addEventListener('click', async () => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   const previewAngle = pdfSession.rotatePreview(90);
@@ -1316,7 +1396,7 @@ $('#pdf-rotate-preview').addEventListener('click', async () => {
 });
 
 $('#pdf-rotate-page').addEventListener('click', async () => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   const info = pdfSession.rotateCurrentPagePermanently(90);
@@ -1353,7 +1433,7 @@ $('#pdf-history-toggle').addEventListener('click', () => {
 });
 
 $('#pdf-reset-original').addEventListener('click', async () => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   const ok = await confirmDiscardUnsaved(
@@ -1367,7 +1447,7 @@ $('#pdf-reset-original').addEventListener('click', async () => {
 });
 
 document.addEventListener('keydown', async (event) => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   if (document.querySelector('dialog[open]')) {
@@ -1670,7 +1750,7 @@ $('#pdf-organize-toggle').addEventListener('click', async () => {
 $('#pdf-mode-organizer').addEventListener('click', switchToOrganizer);
 
 $('#pdf-prev').addEventListener('click', async () => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   const nextPage = pdfSession.setPage(pdfSession.currentPage - 1);
@@ -1679,7 +1759,7 @@ $('#pdf-prev').addEventListener('click', async () => {
 });
 
 $('#pdf-next').addEventListener('click', async () => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   const nextPage = pdfSession.setPage(pdfSession.currentPage + 1);
@@ -1688,7 +1768,7 @@ $('#pdf-next').addEventListener('click', async () => {
 });
 
 $('#pdf-page-input').addEventListener('change', async (event) => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   const requested = Number(event.target.value);
@@ -1702,7 +1782,7 @@ $('#pdf-page-input').addEventListener('change', async (event) => {
 });
 
 $('#pdf-fit-width').addEventListener('click', async () => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   pdfSession.setFitMode('width');
@@ -1711,7 +1791,7 @@ $('#pdf-fit-width').addEventListener('click', async () => {
 });
 
 $('#pdf-fit-page').addEventListener('click', async () => {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded) {
+  if (current.kind !== 'pdf' || !pdfSession?.isLoaded) {
     return;
   }
   pdfSession.setFitMode('page');
@@ -1720,7 +1800,7 @@ $('#pdf-fit-page').addEventListener('click', async () => {
 });
 
 $('#zoom-in').addEventListener('click', async () => {
-  if (current.kind === 'pdf' && pdfSession.isLoaded) {
+  if (current.kind === 'pdf' && pdfSession?.isLoaded) {
     const next = pdfSession.setCustomZoom(
       pdfSession.zoomPercent + PDF_LIMITS.zoomStepPercent,
     );
@@ -1728,7 +1808,7 @@ $('#zoom-in').addEventListener('click', async () => {
     await renderPdfPage();
     return;
   }
-  if (current.kind === 'image' && imageSession.isLoaded) {
+  if (current.kind === 'image' && imageSession?.isLoaded) {
     imageController.setZoomPercent(
       imageController.getZoomPercent() + IMAGE_LIMITS.zoomStepPercent,
     );
@@ -1742,7 +1822,7 @@ $('#zoom-in').addEventListener('click', async () => {
 });
 
 $('#zoom-out').addEventListener('click', async () => {
-  if (current.kind === 'pdf' && pdfSession.isLoaded) {
+  if (current.kind === 'pdf' && pdfSession?.isLoaded) {
     const next = pdfSession.setCustomZoom(
       pdfSession.zoomPercent - PDF_LIMITS.zoomStepPercent,
     );
@@ -1750,7 +1830,7 @@ $('#zoom-out').addEventListener('click', async () => {
     await renderPdfPage();
     return;
   }
-  if (current.kind === 'image' && imageSession.isLoaded) {
+  if (current.kind === 'image' && imageSession?.isLoaded) {
     imageController.setZoomPercent(
       imageController.getZoomPercent() - IMAGE_LIMITS.zoomStepPercent,
     );
@@ -1793,14 +1873,66 @@ $('#theme').addEventListener('click', () => {
   );
 });
 
-window.addEventListener('pagehide', () => {
+// Phase 08A — Service Worker, PWA & Offline Access
+(async function initOfflineAccess() {
+  try {
+    const [
+      { ConnectivityMonitor },
+      { OfflineUpdateManager },
+      { PwaInstallController, registerOfflineServiceWorker },
+      { OfflineWorkspaceUI },
+    ] = await Promise.all([
+      import('./offline/connectivity.js'),
+      import('./offline/update-manager.js'),
+      import('./offline/registration.js'),
+      import('./offline/workspace-ui.js'),
+    ]);
+
+    const hasUnsavedWork = () =>
+      Boolean(
+        (current.kind === 'pdf' && pdfSession?.hasUnsavedChanges) ||
+        (current.kind === 'image' && imageSession?.hasUnsavedChanges) ||
+        (current.kind === 'document' && docSession?.hasUnsavedChanges) ||
+        (current.kind === 'ocr' && ocrSession?.hasUnsavedChanges),
+      );
+
+    let offlineUi = null;
+    const connectivity = new ConnectivityMonitor({
+      onChange: () => offlineUi?.refresh(),
+    });
+    const updateManager = new OfflineUpdateManager({
+      hasUnsavedWork,
+      onUpdateAvailable: () => offlineUi?.refresh(),
+    });
+    const installController = new PwaInstallController({
+      onAvailabilityChange: () => offlineUi?.refresh(),
+    });
+    installController.start();
+
+    offlineUi = new OfflineWorkspaceUI({
+      dialogEl: $('#dialog-offline'),
+      openBtnEl: $('#offline-open-btn'),
+      connectivity,
+      updateManager,
+      installController,
+      onStatus: (msg) => setStatus(msg),
+    });
+    offlineUi.init();
+    await registerOfflineServiceWorker({ updateManager });
+  } catch {
+    // Non-fatal if offline modules fail in unsupported environments
+  }
+})();
+
+window.addEventListener('pagehide', (event) => {
+  if (event.persisted) return;
   revokeObjectUrl();
   clearPdfCanvas();
   closeDocumentMode();
   closeOcrMode();
-  imageController.unmountStage();
-  imageSession.close();
-  pdfSession.close().catch(() => {});
+  imageController?.unmountStage();
+  imageSession?.close();
+  pdfSession?.close().catch(() => {});
 });
 
 mountLaser();

@@ -10,6 +10,7 @@ export const OCR_LIMITS = Object.freeze({
   maxPreprocessPixels: 24_000_000,
   maxUpscaleFactor: 3,
   maxQueueSize: 20,
+  maxBatchImageBytes: 128 * 1024 * 1024,
   maxConcurrentWorkers: 1,
   maxModelDownloadBytes: 60 * 1024 * 1024,
   maxDecompressedModelBytes: 120 * 1024 * 1024,

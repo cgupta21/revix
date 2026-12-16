@@ -110,7 +110,7 @@ test('OCR model cache validates gzip integrity, handles download cancellation, a
         err.name = 'AbortError';
         throw err;
       }
-      const bytes = makeFakeGzipModel(512);
+      const bytes = await readBundledEngModel();
       return {
         ok: true,
         status: 200,
@@ -123,16 +123,16 @@ test('OCR model cache validates gzip integrity, handles download cancellation, a
   });
 
   // Corrupted model rejected
-  const badPut = await cache.putModel('hin', new Uint8Array([1, 2, 3, 4]));
+  const badPut = await cache.putModel('eng', new Uint8Array([1, 2, 3, 4]));
   assert.equal(badPut.ok, false);
   assert.equal(isValidGzipModelBytes(makeFakeGzipModel()), true);
 
   // Download and cache valid model
-  const dl = await cache.ensureModel('hin');
+  const dl = await cache.ensureModel('eng');
   assert.equal(dl.ok, true);
   assert.equal(dl.cached, false);
 
-  const cached = await cache.ensureModel('hin');
+  const cached = await cache.ensureModel('eng');
   assert.equal(cached.ok, true);
   assert.equal(cached.cached, true);
 
@@ -147,7 +147,7 @@ test('OCR model cache validates gzip integrity, handles download cancellation, a
   assert.equal(cancelled.ok, false);
   assert.equal(cancelled.cancelled, true);
 
-  await cache.removeModel('hin');
+  await cache.removeModel('eng');
   assert.equal((await cache.getStorageUsage()).count, 0);
 });
 

@@ -1,17 +1,17 @@
 # REVIX
 
-Privacy-first file editor and local PDF workspace, previously named PAPERFORGE (v0.7.0 — Phase 01 through Phase 07 verified).
+REVIX is a privacy-first browser workspace for PDF, image, document and OCR tools. This repository contains the v0.8.0 release. The release acceptance report records deployment and live verification status.
 
 ## Run locally
 
-Install Node.js 20 or newer, then install dependencies and start the Vite development server:
+Use the Node.js version pinned in `.nvmrc`, then install dependencies and start Vite.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:4173`.
+Open [REVIX on localhost](http://127.0.0.1:4173). Use the production preview to verify offline behavior and production headers.
 
 To build and preview the production bundle locally:
 
@@ -22,11 +22,13 @@ npm run preview
 
 ## Verification commands
 
-- `npm test` — Run all Node.js unit tests (`tests/*.test.mjs`).
-- `npm run test:e2e` — Run Playwright E2E tests across Chromium, Firefox, and WebKit.
+- `npm test` — Run the Node.js unit tests after building the production bundle.
+- `npm run test:e2e` — Run Chromium, Firefox and WebKit against the built production bundle. Install the matching Playwright browsers with `npx playwright install`.
 - `npm run format:check` — Verify Prettier code formatting.
 - `npm run build` — Build static production bundle in `dist/`.
-- `npm audit` — Verify dependency security.
+- `npm audit` — Check the locked dependency tree against the npm advisory registry.
+- `node scripts/verify-preview.mjs` — Check production-preview HTTP headers, MIME types, missing routes and release integrity.
+- `node scripts/measure-perf.mjs` — Measure startup bundle sizes and offline groups.
 
 ## Implemented features
 
@@ -65,12 +67,13 @@ npm run preview
 
 ## Scope & security
 
-- All processing runs locally in the browser; history and assets are kept in memory only (no backend, database, accounts, telemetry, or external runtime CDNs).
-- **Verification status**: REVIX Phase 01–05 **COMPLETE — OWNER ACCEPTED** (`v0.5.0`: `72/72` unit tests including `12/12` in `tests/image-editor.test.mjs`; `51/51` Chromium; `51/51` Firefox; `51/51` WebKit; `225/225` combined successful test executions across `123` unique test cases at `100%` pass rate; Prettier check passed; `npm audit` `0` vulnerabilities; Vite production build passed in `496ms` across `244` modules, `1,197.79 kB` minified / `404.39 kB` gzip plus lazy-loaded `libwebp` WASM WebP fallback). See `docs/PHASE-05-REPORT.md`.
+Files and edits stay in browser memory. Downloads use the browser's local export flow. The service worker caches release assets, and IndexedDB stores verified OCR language models. Optional languages download versioned data from jsDelivr. See [Privacy](docs/PRIVACY.md) and [Security](docs/SECURITY.md).
+
+When an update is waiting, export any work you want to keep, close every REVIX tab and installed app window, then reopen. To retain offline editing after an update, prepare the tools again for that release.
 
 ## Deployment
 
-For Cloudflare Pages, choose no framework preset, `npm run build` as the build command, and `dist` as the output directory.
+The static Pages build uses `npm run build` and publishes `dist`. See the [deployment procedure](docs/DEPLOYMENT.md), [release notes](docs/RELEASE-NOTES-0.8.0.md), [development roadmap](docs/DEVELOPMENT-ROADMAP.md), and [release acceptance report](docs/RELEASE-ACCEPTANCE-0.8.0.md).
 
 Infrastructure is migrated to REVIX: local folder `C:\CG_PROJECT\REVIX`, GitHub repository `https://github.com/cgupta21/revix`, Cloudflare Pages project `revix-app`, and website `https://revix-app.pages.dev/`.
 
@@ -112,8 +115,12 @@ Infrastructure is migrated to REVIX: local folder `C:\CG_PROJECT\REVIX`, GitHub 
 - **Bounded PDF OCR & Coordinate Mapping**: Sequential page rendering at `150` / `200` / `300` DPI (bounded at `24M` pixels and `128 MiB` cumulative memory), affine matrix + inverse mapping across non-zero `CropBox`/`MediaBox`, `0°`/`90°`/`180°`/`270°` rotation, region offsets, and preprocessing transforms.
 - **Searchable PDF Generation**: Uses `pdf-lib` + `@pdf-lib/fontkit` + `LiberationSans-Regular.ttf` to preserve original vector content, dimensions, rotations, annotations, forms, and existing native text while adding genuine invisible PDF text (`3 Tr`) strictly on OCR-recognized pages, with Phase 06 complex-script loss-prevention blocking and digital signature invalidation warnings.
 
-## Phase 07C — OCR Integration, Optimization & Final Verification (Complete — Owner-Verified Acceptance, v0.7.0)
+## Offline operation and release updates
 
-- **Model Integrity & Offline Reuse**: Pinned `eng` SHA-256 verification, gzip decompression stream & size-limit validation (`120 MiB` max decompressed), `redirect: 'error'`, concurrent download deduplication, and explicit offline handling for uncached models.
-- **Deskew, Memory & Duplicate Prevention**: Bilinear `-15°..15°` deskew with inverse coordinate mapping, upscale-aware PDF render pixel caps, and duplicate-text prevention on native pages and repeated searchable PDF exports.
-- **Preprocessing, Review & Exports**: Non-destructive grayscale, brightness/contrast, global/adaptive thresholding, denoise, invert, 1×–3× upscale, rotation, region selection, bounding-box overlays, low-confidence navigation, editable text review with undo/redo, sequential batch queue, transfer to Document Editor, and prepared TXT/JSON/HTML/DOCX/ZIP exports.
+The offline panel prepares editors, English OCR or both, and lists which resources are ready. Available storage and eviction depend on the browser. The service worker serves assets for the active release and verifies new cache entries by content. A completed cache write remains usable when another preparation is cancelled.
+
+The historical Phase 08 reports document the original implementation and acceptance results. Phase 09 replaced the cross-tab timeout, forced activation and old-cache deletion with the browser's waiting lifecycle. [Phase 08A report](docs/PHASE-08A-REPORT.md) · [Phase 08B report](docs/PHASE-08B-REPORT.md) · [Phase 08C report](docs/PHASE-08C-REPORT.md)
+
+## Licensing
+
+See the [REVIX rights notice](LICENSE) and [third-party notices](docs/THIRD-PARTY-NOTICES.md).

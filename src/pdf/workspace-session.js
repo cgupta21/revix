@@ -30,6 +30,7 @@ export class PdfWorkspaceSession {
   #formStore = new FormStore();
   #history;
   #generation = 0;
+  #thumbBatchId = 0;
   #currentPage = 1;
   #zoomPercent = 100;
   #fitMode = 'page';
@@ -1686,6 +1687,7 @@ export class PdfWorkspaceSession {
   }
 
   clearThumbnailCanvases() {
+    this.#thumbBatchId++;
     for (const canvas of this.#thumbnailCanvases.values()) {
       canvas.width = 0;
       canvas.height = 0;
@@ -1709,9 +1711,23 @@ export class PdfWorkspaceSession {
     if (!this.isLoaded) {
       return;
     }
+    const batchId = ++this.#thumbBatchId;
     const pages = this.#processor.getPages();
-    for (const descriptor of pages) {
-      if (tokenSnapshot !== undefined && tokenSnapshot !== this.#generation) {
+    const center = Math.max(0, Math.min(pages.length - 1, this.#currentPage - 1));
+    const ordered = [];
+    for (let offset = 0; offset < pages.length; offset++) {
+      if (offset === 0) {
+        ordered.push(pages[center]);
+      } else {
+        if (center - offset >= 0) ordered.push(pages[center - offset]);
+        if (center + offset < pages.length) ordered.push(pages[center + offset]);
+      }
+    }
+    for (const descriptor of ordered) {
+      if (
+        batchId !== this.#thumbBatchId ||
+        (tokenSnapshot !== undefined && tokenSnapshot !== this.#generation)
+      ) {
         return;
       }
       await this.renderThumbnail(descriptor, options);

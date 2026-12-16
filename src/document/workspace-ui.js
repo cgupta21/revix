@@ -1100,11 +1100,12 @@ export class DocumentWorkspaceUI {
       this.onStatus(err?.message || 'Clipboard payload rejected.');
       return '';
     }
-    if (!this.session?.assetStore || typeof DOMParser === 'undefined') {
+    if (!this.session?.assetStore) {
       return safe;
     }
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(safe, 'text/html');
+    const template = document.createElement('template');
+    template.innerHTML = safe;
+    const doc = template.content;
     for (const img of doc.querySelectorAll('img')) {
       const existingId = img.closest('figure')?.getAttribute('data-asset-id') || '';
       if (existingId && this.session.assetStore.get(existingId)) {
@@ -1117,7 +1118,7 @@ export class DocumentWorkspaceUI {
           img.getAttribute('alt') || 'pasted-image',
         );
         if (res.ok) {
-          const fig = doc.createElement('figure');
+          const fig = doc.ownerDocument.createElement('figure');
           fig.setAttribute('data-revix-image', 'true');
           fig.setAttribute('data-asset-id', res.assetId);
           fig.setAttribute('data-align', 'center');
@@ -1138,7 +1139,7 @@ export class DocumentWorkspaceUI {
       }
       img.remove();
     }
-    return doc.body.innerHTML;
+    return template.innerHTML;
   }
 
   async _insertLocalImageFiles(files) {

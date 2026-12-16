@@ -53,12 +53,13 @@ async function uploadBuffer(page, name, mimeType, buffer) {
 test.describe('REVIX Phase 02A E2E', () => {
   test('preserves branding, theme toggle, laser animation, and zero external requests', async ({
     page,
+    baseURL,
   }) => {
     const externalRequests = [];
     page.on('request', (req) => {
       const url = req.url();
       if (
-        !url.startsWith('http://127.0.0.1:4179') &&
+        new URL(url).origin !== new URL(baseURL).origin &&
         !url.startsWith('data:') &&
         !url.startsWith('blob:')
       ) {

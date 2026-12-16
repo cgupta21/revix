@@ -1,5 +1,6 @@
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, degrees } from 'pdf-lib';
 import { normalizeRotation } from '../limits.js';
+import { removeActivePdfContent } from '../export-security.js';
 import { boxesEqual } from './boxes.js';
 import { isIdentityTransform, transformRect } from './transforms.js';
 
@@ -153,6 +154,7 @@ export async function buildSinglePageGeometryPdf(descriptor, sourceBytes) {
       ignoreEncryption: false,
       updateMetadata: false,
     });
+    removeActivePdfContent(srcDoc);
     const [copied] = await outDoc.copyPages(srcDoc, [descriptor.sourcePageIndex]);
     if (descriptor.rotationDelta !== 0) {
       copied.setRotation(

@@ -3,6 +3,8 @@ export const PDF_LIMITS = {
   maxAggregateSizeBytes: 100 * 1024 * 1024,
   maxPageCount: 500,
   maxCanvasPixels: 25_000_000,
+  maxCanvasDimension: 8192,
+  loadTimeoutMs: 25_000,
   minZoomPercent: 25,
   maxZoomPercent: 400,
   zoomStepPercent: 25,
@@ -15,6 +17,20 @@ export const PAGE_PRESETS = {
   a4: { label: 'A4 (595 × 842 pt)', width: 595, height: 842 },
   legal: { label: 'Legal (612 × 1008 pt)', width: 612, height: 1008 },
 };
+
+export async function waitForPdfLoad(task, timeoutMs = PDF_LIMITS.loadTimeoutMs) {
+  let timer;
+  try {
+    return await Promise.race([
+      task.promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('PDF loading timed out.')), timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export function normalizeRotation(degreesValue) {
   const normalized = Math.round(Number(degreesValue) || 0) % 360;

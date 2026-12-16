@@ -232,6 +232,8 @@ export class ImageDocumentSession {
 
   async openFromFile(file) {
     const token = ++this.generation;
+    if (file.size > IMAGE_LIMITS.maxFileSizeBytes)
+      throw new Error('Image exceeds the file size limit.');
     const buffer = await file.arrayBuffer();
     if (token !== this.generation) {
       return null;
@@ -251,15 +253,13 @@ export class ImageDocumentSession {
     const url = URL.createObjectURL(blob);
     this.objectUrls.add(url);
 
+    let decoded;
     try {
-      const decoded = await this.#decodeImageUrl(url);
+      decoded = await this.#decodeImageUrl(url);
       if (token !== this.generation) {
         return null;
       }
       const { rgba, width, height } = this.#extractNormalizedRgba(decoded, orientation);
-      if (typeof decoded.close === 'function') {
-        decoded.close();
-      }
       const dimCheck = validateImageDimensions(width, height);
       if (!dimCheck.valid) {
         throw new Error(dimCheck.error);
@@ -273,6 +273,7 @@ export class ImageDocumentSession {
         fileSize: file.size,
       });
     } finally {
+      decoded?.close?.();
       URL.revokeObjectURL(url);
       this.objectUrls.delete(url);
     }

@@ -2150,6 +2150,10 @@ h2 {
   font-size: 0.75rem;
 }
 
+.doc-find-actions[hidden] {
+  display: none;
+}
+
 .doc-outline-list {
   display: flex;
   flex-direction: column;

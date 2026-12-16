@@ -119,12 +119,9 @@ export function validateImageInput({ bytes, fileName = '', declaredMime = '' }) 
     }
   }
   const dims = parseImageDimensionsFromHeader(bytes, detectedMime);
-  if (dims) {
-    const dimCheck = validateImageDimensions(dims.width, dims.height);
-    if (!dimCheck.valid) {
-      return dimCheck;
-    }
-  }
+  if (!dims) return { valid: false, error: 'Unable to read valid image dimensions.' };
+  const dimCheck = validateImageDimensions(dims.width, dims.height);
+  if (!dimCheck.valid) return dimCheck;
   return {
     valid: true,
     mime: detectedMime,

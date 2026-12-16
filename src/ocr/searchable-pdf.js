@@ -13,6 +13,7 @@ import {
   detectUnsupportedPdfScripts,
   loadLocalUnicodeFonts,
 } from '../document/pdf-export.js';
+import { removeActivePdfContent } from '../pdf/export-security.js';
 import { OCR_LIMITS, sanitizeFilename } from './limits.js';
 
 export function resolveSearchablePdfFilename(
@@ -202,6 +203,7 @@ export async function generateSearchablePdf({
     pdfDoc.catalog.set(PDFName.of('REVIXSearchableOcr'), PDFName.of('True'));
   }
 
+  removeActivePdfContent(pdfDoc);
   const outBytes = await pdfDoc.save({ useObjectStreams: true });
   if (outBytes.byteLength > OCR_LIMITS.maxExportBytes) {
     return {

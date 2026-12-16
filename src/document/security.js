@@ -89,7 +89,10 @@ export function sanitizeSafeUrl(rawUrl) {
     .trim();
 
   if (!decoded) return null;
-  if (decoded.startsWith('#') || decoded.startsWith('/')) {
+  if (
+    decoded.startsWith('#') ||
+    (decoded.startsWith('/') && !decoded.startsWith('//') && !decoded.includes('\\'))
+  ) {
     return decoded;
   }
 
@@ -172,9 +175,10 @@ function ensurePurifierHooks() {
     if (node.tagName === 'IMG') {
       const src = node.getAttribute('src') || '';
       const hasAssetId = Boolean(node.getAttribute('data-asset-id'));
-      if (!hasAssetId && !isSafeEmbeddedImageSrc(src)) {
-        node.remove();
-        return;
+      if (!isSafeEmbeddedImageSrc(src)) {
+        node.removeAttribute('src');
+        if (!hasAssetId && !node.parentElement?.hasAttribute('data-asset-id'))
+          node.remove();
       }
     }
     if (node.tagName === 'INPUT') {
@@ -258,7 +262,22 @@ export function sanitizeHtmlAllowlist(rawHtml) {
   }
   if (typeof window !== 'undefined' && typeof DOMPurify.sanitize === 'function') {
     ensurePurifierHooks();
-    return DOMPurify.sanitize(input, {
+    const template = document.createElement('template');
+    template.innerHTML = input;
+    const pending = [[template.content, 0]];
+    let count = 0;
+    while (pending.length) {
+      const [node, depth] = pending.pop();
+      if (++count > DOCUMENT_LIMITS.maxNodeCount || depth > DOCUMENT_LIMITS.maxXmlDepth) {
+        throw new Error('HTML payload exceeds document size or nesting limits.');
+      }
+      for (let child = node.lastChild; child; child = child.previousSibling) {
+        pending.push([child, depth + 1]);
+      }
+      if (node.nodeName === 'TEMPLATE') pending.push([node.content, depth + 1]);
+    }
+    const result = DOMPurify.sanitize(template.content, {
+      RETURN_DOM_FRAGMENT: true,
       ALLOWED_TAGS,
       ALLOWED_ATTR,
       ALLOW_DATA_ATTR: false,
@@ -274,6 +293,8 @@ export function sanitizeHtmlAllowlist(rawHtml) {
       ],
       FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'srcset'],
     });
+    template.content.replaceChildren(result);
+    return template.innerHTML;
   }
   return sanitizeHtmlInNode(input);
 }

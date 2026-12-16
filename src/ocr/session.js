@@ -133,7 +133,14 @@ export class OcrSession {
     if (!decoder) {
       return { ok: false, error: 'Image decoder is unavailable.' };
     }
-    const decoded = await decoder(bytes, check.mime);
+    let decoded;
+    try {
+      decoded = await decoder(bytes, check.mime);
+    } catch {
+      return gen !== this.generation || this.closed
+        ? { ok: false, stale: true, error: 'Stale OCR image load ignored.' }
+        : { ok: false, error: 'Unable to decode this OCR image.' };
+    }
     if (gen !== this.generation || this.closed) {
       return { ok: false, stale: true, error: 'Stale OCR image load ignored.' };
     }
@@ -312,6 +319,30 @@ export class OcrSession {
       return {
         ok: false,
         error: `Batch queue exceeds ${OCR_LIMITS.maxQueueSize} item limit.`,
+      };
+    }
+    if (
+      !(rgba instanceof Uint8ClampedArray) ||
+      !Number.isInteger(width) ||
+      !Number.isInteger(height) ||
+      width < 1 ||
+      height < 1 ||
+      width > OCR_LIMITS.maxImageDimension ||
+      height > OCR_LIMITS.maxImageDimension ||
+      width * height > OCR_LIMITS.maxImagePixels ||
+      rgba.length !== width * height * 4
+    ) {
+      return { ok: false, error: 'Invalid batch image buffer or dimensions.' };
+    }
+    const queuedBytes = this.queue.reduce(
+      (total, item) => total + item.rgba.byteLength,
+      0,
+    );
+    if (queuedBytes + rgba.byteLength > OCR_LIMITS.maxBatchImageBytes) {
+      return {
+        ok: false,
+        error:
+          'Batch images exceed the OCR memory budget. Remove an image before adding another.',
       };
     }
     const item = {
