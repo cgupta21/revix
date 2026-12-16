@@ -77,6 +77,47 @@ const imageController = createImageWorkspaceController({
   downloadBlob: (blob, name) => downloadBlob(blob, name),
 });
 
+let docEnginePromise = null;
+let docSession = null;
+let docUI = null;
+
+async function ensureDocumentEngine() {
+  if (!docEnginePromise) {
+    docEnginePromise = Promise.all([
+      import('./document/session.js'),
+      import('./document/workspace-ui.js'),
+    ]);
+  }
+  const [{ DocumentSession }, { DocumentWorkspaceUI }] = await docEnginePromise;
+  if (!docSession) {
+    docSession = new DocumentSession();
+  }
+  if (!docUI) {
+    docUI = new DocumentWorkspaceUI({
+      viewerBody: $('#editor-viewer-body'),
+      toolbarEl: $('#document-toolbar'),
+      mountEl: $('#document-editor-mount'),
+      canvasWrapEl: $('#document-canvas-wrap'),
+      pageEl: $('#document-page'),
+      sidebarEl: $('#document-sidebar'),
+      onStateChange: () => syncWorkspaceChrome(),
+      onStatus: (msg) => setStatus(msg),
+      onConfirmReset: () =>
+        confirmDiscardUnsaved('Reset this document to its initial state?'),
+    });
+  }
+  return { docSession, docUI };
+}
+
+function closeDocumentMode() {
+  if (docUI) {
+    docUI.unmount();
+  }
+  if (docSession) {
+    docSession.close();
+  }
+}
+
 function setStatus(message) {
   statusGeneration++;
   $('#editor-status').textContent = message;
@@ -345,8 +386,10 @@ function syncWorkspaceChrome() {
   const isPdf = current.kind === 'pdf';
   const isImage = current.kind === 'image';
   const isText = current.kind === 'text';
+  const isDoc = current.kind === 'document';
   const pdfReady = isPdf && pdfSession.isLoaded && !isOpeningPdf;
   const imageReady = isImage && imageSession.isLoaded;
+  const docReady = Boolean(isDoc && docSession?.state && !docSession?.closed);
   const isOrganizer = pdfReady && pdfSession.viewMode === 'organizer';
   const isEditing = pdfReady && !isOrganizer && pdfSession.editMode;
   const isAnnotating = pdfReady && !isOrganizer && pdfSession.annotateMode;
@@ -364,21 +407,23 @@ function syncWorkspaceChrome() {
 
   $('#editor-mode').textContent = isText
     ? 'TEXT EDITOR'
-    : isImage
-      ? 'IMAGE EDITOR'
-      : isOrganizer
-        ? 'PAGE ORGANIZER'
-        : isEditing
-          ? 'CONTENT EDITOR'
-          : isAnnotating
-            ? 'ANNOTATIONS'
-            : isGeometry
-              ? 'CROP & RESIZE'
-              : isCustomizing
-                ? 'CUSTOMIZE'
-                : isSigning
-                  ? 'SIGN & FILL'
-                  : 'PDF VIEWER';
+    : isDoc
+      ? 'DOCUMENT EDITOR'
+      : isImage
+        ? 'IMAGE EDITOR'
+        : isOrganizer
+          ? 'PAGE ORGANIZER'
+          : isEditing
+            ? 'CONTENT EDITOR'
+            : isAnnotating
+              ? 'ANNOTATIONS'
+              : isGeometry
+                ? 'CROP & RESIZE'
+                : isCustomizing
+                  ? 'CUSTOMIZE'
+                  : isSigning
+                    ? 'SIGN & FILL'
+                    : 'PDF VIEWER';
 
   $('#rotate').disabled = !imageReady;
   $('#pdf-rotate-preview').disabled = !pdfReady || isOrganizer;
@@ -394,11 +439,18 @@ function syncWorkspaceChrome() {
   $('#pdf-mode-crop').setAttribute('aria-pressed', String(isGeometry));
   $('#pdf-mode-customize').setAttribute('aria-pressed', String(isCustomizing));
   $('#pdf-mode-sign').setAttribute('aria-pressed', String(isSigning));
-  $('#export').disabled = (isPdf && !pdfReady) || (isImage && !imageReady);
+  $('#export').disabled =
+    (isPdf && !pdfReady) || (isImage && !imageReady) || (isDoc && !docReady);
 
   $('#image-toolbar').hidden = !imageReady;
   $('#image-sidebar').hidden = !imageReady;
   $('#inspector-image').hidden = !imageReady;
+
+  $('#document-toolbar').hidden = !docReady;
+  $('#document-canvas-wrap').hidden = !docReady;
+  $('#document-sidebar').hidden = !docReady;
+  $('#inspector-document').hidden = !docReady;
+  $('#editor-scroll').hidden = docReady;
 
   $('#pdf-nav').hidden = !pdfReady || isOrganizer;
   $('#pdf-edit-toolbar').hidden = !isEditing;
@@ -421,6 +473,7 @@ function syncWorkspaceChrome() {
   $('#editor-viewer-body').hidden = isOrganizer;
   $('#editor-viewer-body').dataset.pdfReady = pdfReady ? 'true' : 'false';
   $('#editor-viewer-body').dataset.imageReady = imageReady ? 'true' : 'false';
+  $('#editor-viewer-body').dataset.documentReady = docReady ? 'true' : 'false';
   $('#pdf-organizer').hidden = !isOrganizer;
   $('#inspector-pdf').hidden = !pdfReady;
 
@@ -429,6 +482,14 @@ function syncWorkspaceChrome() {
       const unsaved = imageSession.hasUnsavedChanges ? ' · Unsaved changes' : '';
       $('#file-info').textContent =
         `Image · ${imageSession.width}×${imageSession.height} px${unsaved}`;
+    } else if (isDoc && docReady) {
+      const stats = docSession.getStats();
+      const unsaved = docSession.hasUnsavedChanges ? ' · Unsaved changes' : '';
+      $('#file-info').textContent = `Document · ${stats.words} words${unsaved}`;
+      $('#doc-prop-format').textContent = docSession.sourceFormat.toUpperCase();
+      $('#doc-prop-words').textContent = String(stats.words);
+      $('#doc-prop-chars').textContent = String(stats.characters);
+      $('#doc-prop-unsaved').textContent = docSession.hasUnsavedChanges ? 'Yes' : 'No';
     } else {
       $('#zoom-in').disabled = false;
       $('#zoom-out').disabled = false;
@@ -454,10 +515,14 @@ function downloadBlob(blob, name) {
 
 function confirmDiscardUnsaved(message) {
   const dialog = $('#dialog-confirm');
+  const prevFocus = document.activeElement;
   $('#confirm-message').textContent = message;
   return new Promise((resolve) => {
     const onClose = () => {
       dialog.removeEventListener('close', onClose);
+      if (prevFocus && typeof prevFocus.focus === 'function' && prevFocus.isConnected) {
+        prevFocus.focus();
+      }
       resolve(dialog.returnValue === 'confirm');
     };
     dialog.addEventListener('close', onClose);
@@ -690,6 +755,7 @@ function drawTextOrImage() {
 
 async function openPdfFile(file, token) {
   isOpeningPdf = true;
+  closeDocumentMode();
   imageController.unmountStage();
   imageSession.close();
   await pdfSession.close();
@@ -781,14 +847,24 @@ async function runOpenFile(file, token) {
       return;
     }
   }
+  if (current.kind === 'document' && docSession?.hasUnsavedChanges) {
+    const ok = await confirmDiscardUnsaved(
+      'You have unsaved document changes. Discard them and open the new file?',
+    );
+    if (!ok || token !== generation) {
+      return;
+    }
+  }
   const ext = file.name.split('.').pop().toLowerCase();
-  const kind = ['txt', 'md', 'csv', 'json'].includes(ext)
+  const kind = ['csv', 'json'].includes(ext)
     ? 'text'
-    : ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(ext)
-      ? 'image'
-      : ext === 'pdf'
-        ? 'pdf'
-        : null;
+    : ['txt', 'md', 'markdown', 'html', 'htm', 'docx', 'doc', 'docm'].includes(ext)
+      ? 'document'
+      : ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(ext)
+        ? 'image'
+        : ext === 'pdf'
+          ? 'pdf'
+          : null;
 
   if (!kind) {
     setStatus('Unsupported file type');
@@ -817,9 +893,51 @@ async function runOpenFile(file, token) {
   }
 
   try {
+    if (kind === 'document') {
+      const hadActiveDoc = Boolean(
+        current.kind === 'document' && docSession?.state && !docSession?.closed,
+      );
+      $('#editor-viewer-body').dataset.documentReady = 'false';
+      setStatus('Loading document…');
+      const { docSession: session, docUI: ui } = await ensureDocumentEngine();
+      if (token !== generation) {
+        return;
+      }
+      const incomingSession = hadActiveDoc ? new session.constructor() : session;
+      const res = await incomingSession.openFromFile(file);
+      if (token !== generation || res.stale) {
+        if (hadActiveDoc) incomingSession.close();
+        return;
+      }
+      if (!res.ok) {
+        if (hadActiveDoc) {
+          incomingSession.close();
+          $('#editor-viewer-body').dataset.documentReady = 'true';
+        } else {
+          closeDocumentMode();
+          syncWorkspaceChrome();
+        }
+        setStatus(res.error || 'Unable to open this document');
+        return;
+      }
+      await pdfSession.close();
+      revokeObjectUrl();
+      imageController.unmountStage();
+      imageSession.close();
+      if (hadActiveDoc) {
+        closeDocumentMode();
+        docSession = incomingSession;
+      }
+      current = { kind: 'document', file, name: file.name, text: '' };
+      ui.mount(docSession);
+      syncWorkspaceChrome();
+      setStatus('Opened locally');
+      return;
+    }
     if (kind === 'image') {
       await pdfSession.close();
       revokeObjectUrl();
+      closeDocumentMode();
       imageController.unmountStage();
       current = { kind: 'image', file, name: file.name, text: '' };
       syncWorkspaceChrome();
@@ -837,6 +955,7 @@ async function runOpenFile(file, token) {
       return;
     }
     await pdfSession.close();
+    closeDocumentMode();
     imageController.unmountStage();
     imageSession.close();
     revokeObjectUrl();
@@ -871,6 +990,11 @@ async function exportFile() {
     } catch (error) {
       setStatus(error?.message || 'Unable to export this image');
     }
+    return;
+  }
+
+  if (current.kind === 'document' && docSession?.state && docUI) {
+    docUI.prepareExport();
     return;
   }
 
@@ -930,8 +1054,17 @@ $('#sample').addEventListener('click', async () => {
       return;
     }
   }
+  if (current.kind === 'document' && docSession?.hasUnsavedChanges) {
+    const ok = await confirmDiscardUnsaved(
+      'You have unsaved document changes. Discard them and restore the sample document?',
+    );
+    if (!ok) {
+      return;
+    }
+  }
   const token = ++generation;
   await pdfSession.close();
+  closeDocumentMode();
   imageController.unmountStage();
   imageSession.close();
   if (token !== generation) {
@@ -942,6 +1075,42 @@ $('#sample').addEventListener('click', async () => {
   drawTextOrImage();
   syncHistoryUi();
   setStatus('Sample restored');
+});
+
+$('#doc-new').addEventListener('click', async () => {
+  if (current.kind === 'pdf' && pdfSession.hasUnsavedChanges) {
+    const ok = await confirmDiscardUnsaved(
+      'You have unsaved PDF changes. Discard them and create a new document?',
+    );
+    if (!ok) return;
+  }
+  if (current.kind === 'image' && imageSession.hasUnsavedChanges) {
+    const ok = await confirmDiscardUnsaved(
+      'You have unsaved image changes. Discard them and create a new document?',
+    );
+    if (!ok) return;
+  }
+  if (current.kind === 'document' && docSession?.hasUnsavedChanges) {
+    const ok = await confirmDiscardUnsaved(
+      'You have unsaved document changes. Discard them and create a new document?',
+    );
+    if (!ok) return;
+  }
+  const token = ++generation;
+  await pdfSession.close();
+  imageController.unmountStage();
+  imageSession.close();
+  closeDocumentMode();
+  if (token !== generation) return;
+  revokeObjectUrl();
+  current = { kind: 'document', name: 'Untitled.html', text: '' };
+  setStatus('Initializing document editor…');
+  const { docSession: session, docUI: ui } = await ensureDocumentEngine();
+  if (token !== generation) return;
+  session.createBlank({ fileName: 'Untitled.html' });
+  ui.mount(session);
+  syncWorkspaceChrome();
+  setStatus('New document ready');
 });
 
 $('#select-tool').addEventListener('click', () => {
@@ -1385,6 +1554,10 @@ $('#zoom-in').addEventListener('click', async () => {
     );
     return;
   }
+  if (current.kind === 'document' && docUI) {
+    docUI.adjustZoom(25);
+    return;
+  }
   setTextOrImageZoom(zoom + 10);
 });
 
@@ -1401,6 +1574,10 @@ $('#zoom-out').addEventListener('click', async () => {
     imageController.setZoomPercent(
       imageController.getZoomPercent() - IMAGE_LIMITS.zoomStepPercent,
     );
+    return;
+  }
+  if (current.kind === 'document' && docUI) {
+    docUI.adjustZoom(-25);
     return;
   }
   setTextOrImageZoom(zoom - 10);
@@ -1439,6 +1616,7 @@ $('#theme').addEventListener('click', () => {
 window.addEventListener('pagehide', () => {
   revokeObjectUrl();
   clearPdfCanvas();
+  closeDocumentMode();
   imageController.unmountStage();
   imageSession.close();
   pdfSession.close().catch(() => {});

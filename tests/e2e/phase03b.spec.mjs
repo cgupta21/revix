@@ -43,6 +43,7 @@ async function uploadPdf(page, name, buffer) {
 
 async function drawStroke(page, startX, startY, endX, endY) {
   const layer = page.locator('#pdf-annotation-layer');
+  await layer.scrollIntoViewIfNeeded();
   const box = await layer.boundingBox();
   await page.mouse.move(box.x + startX, box.y + startY);
   await page.mouse.down();
@@ -67,8 +68,10 @@ test.describe('REVIX Phase 03B Drawing & Annotations E2E', () => {
 
     await page.locator('#pdf-mode-annotate').click();
     await expect(page.locator('#pdf-annotate-toolbar')).toBeVisible();
+    await expect(page.locator('#pdf-canvas[data-rendered="true"]')).toBeVisible();
 
     await page.locator('[data-ann-tool="pen"]').click();
+    await expect(page.locator('#pdf-annotation-layer')).toHaveClass(/is-drawing/);
     await drawStroke(page, 60, 100, 160, 120);
     await expect(page.locator('#pdf-annotation-layer path')).toHaveCount(1);
 

@@ -152,6 +152,7 @@
               </div>
             </div>
             <div class="workspace-actions">
+              <button class="secondary compact" id="doc-new">New doc</button>
               <button class="secondary compact" id="sample">Sample</button>
               <button class="secondary compact" id="browse">Open</button>
               <button class="primary compact" id="export">Export</button>
@@ -870,6 +871,399 @@
                   </button>
                 </div>
               </div>
+              <div
+                class="document-toolbar"
+                hidden=""
+                id="document-toolbar"
+                role="toolbar"
+                aria-label="Document formatting"
+              >
+                <div class="doc-toolbar-group">
+                  <select
+                    aria-label="Paragraph style"
+                    class="doc-select"
+                    id="doc-block-type"
+                  >
+                    <option value="paragraph">Normal</option>
+                    <option value="h1">Heading 1</option>
+                    <option value="h2">Heading 2</option>
+                    <option value="h3">Heading 3</option>
+                    <option value="h4">Heading 4</option>
+                    <option value="h5">Heading 5</option>
+                    <option value="h6">Heading 6</option>
+                    <option value="code_block">Code block</option>
+                  </select>
+                  <select
+                    aria-label="Font family"
+                    class="doc-select"
+                    id="doc-font-family"
+                  ></select>
+                  <select
+                    aria-label="Font size"
+                    class="doc-select doc-select-sm"
+                    id="doc-font-size"
+                  ></select>
+                </div>
+                <div class="doc-toolbar-group">
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-bold"
+                    title="Bold (Ctrl+B)"
+                    type="button"
+                  >
+                    <strong>B</strong>
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-italic"
+                    title="Italic (Ctrl+I)"
+                    type="button"
+                  >
+                    <em>I</em>
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-underline"
+                    title="Underline (Ctrl+U)"
+                    type="button"
+                  >
+                    <u>U</u>
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-strike"
+                    title="Strikethrough"
+                    type="button"
+                  >
+                    <s>S</s>
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-sup"
+                    title="Superscript"
+                    type="button"
+                  >
+                    x²
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-sub"
+                    title="Subscript"
+                    type="button"
+                  >
+                    x₂
+                  </button>
+                  <label class="doc-color-pick" title="Text color">
+                    <span>A</span>
+                    <input
+                      aria-label="Text color"
+                      id="doc-text-color"
+                      type="color"
+                      value="#1f2328"
+                    />
+                  </label>
+                  <label class="doc-color-pick" title="Highlight color">
+                    <span>H</span>
+                    <input
+                      aria-label="Highlight color"
+                      id="doc-highlight-color"
+                      type="color"
+                      value="#ffc93c"
+                    />
+                  </label>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-highlight-clear"
+                    title="Clear highlight"
+                    type="button"
+                  >
+                    No HL
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-clear-format"
+                    title="Clear formatting"
+                    type="button"
+                  >
+                    Clear
+                  </button>
+                </div>
+                <div class="doc-toolbar-group">
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-align-left"
+                    title="Align left"
+                    type="button"
+                  >
+                    L
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-align-center"
+                    title="Align center"
+                    type="button"
+                  >
+                    C
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-align-right"
+                    title="Align right"
+                    type="button"
+                  >
+                    R
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-align-justify"
+                    title="Justify"
+                    type="button"
+                  >
+                    J
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-bullet-list"
+                    title="Bulleted list"
+                    type="button"
+                  >
+                    • List
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-ordered-list"
+                    title="Numbered list"
+                    type="button"
+                  >
+                    1. List
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-task-list"
+                    title="Checklist"
+                    type="button"
+                  >
+                    ☑ Tasks
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-indent-dec"
+                    title="Decrease indent"
+                    type="button"
+                  >
+                    Out
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-indent-inc"
+                    title="Increase indent"
+                    type="button"
+                  >
+                    In
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-blockquote"
+                    title="Blockquote"
+                    type="button"
+                  >
+                    Quote
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-hr"
+                    title="Horizontal rule"
+                    type="button"
+                  >
+                    HR
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-page-break"
+                    title="Insert page break"
+                    type="button"
+                  >
+                    Page Break
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="doc-preview-toggle"
+                    title="Toggle paginated preview"
+                    type="button"
+                  >
+                    Pages
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-page-prev"
+                    title="Previous page"
+                    type="button"
+                  >
+                    ‹
+                  </button>
+                  <span class="doc-zoom-label" id="doc-page-indicator">Page 1 of 1</span>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-page-next"
+                    title="Next page"
+                    type="button"
+                  >
+                    ›
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-image-insert-btn"
+                    title="Insert local image"
+                    type="button"
+                  >
+                    Image
+                  </button>
+                  <input
+                    accept="image/png,image/jpeg,image/webp"
+                    hidden=""
+                    id="doc-image-file-input"
+                    type="file"
+                  />
+                </div>
+                <div class="doc-toolbar-group">
+                  <select
+                    aria-label="Line spacing"
+                    class="doc-select doc-select-sm"
+                    id="doc-line-height"
+                    title="Line spacing"
+                  >
+                    <option value="1">1.0×</option>
+                    <option value="1.15">1.15×</option>
+                    <option selected="" value="1.5">1.5×</option>
+                    <option value="1.75">1.75×</option>
+                    <option value="2">2.0×</option>
+                    <option value="2.5">2.5×</option>
+                  </select>
+                  <select
+                    aria-label="Space before paragraph"
+                    class="doc-select doc-select-sm"
+                    id="doc-space-before"
+                    title="Space before paragraph"
+                  >
+                    <option selected="" value="0">Top 0px</option>
+                    <option value="6">Top 6px</option>
+                    <option value="12">Top 12px</option>
+                    <option value="18">Top 18px</option>
+                    <option value="24">Top 24px</option>
+                  </select>
+                  <select
+                    aria-label="Paragraph spacing"
+                    class="doc-select doc-select-sm"
+                    id="doc-space-after"
+                    title="Space after paragraph"
+                  >
+                    <option value="0">0px</option>
+                    <option selected="" value="8">8px</option>
+                    <option value="12">12px</option>
+                    <option value="18">18px</option>
+                    <option value="24">24px</option>
+                  </select>
+                  <label class="doc-color-pick" title="Paragraph shading">
+                    <span>Bg</span>
+                    <input
+                      aria-label="Paragraph shading"
+                      id="doc-para-shading"
+                      type="color"
+                      value="#fff9db"
+                    />
+                  </label>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-para-shading-clear"
+                    title="Clear shading"
+                    type="button"
+                  >
+                    No Bg
+                  </button>
+                  <select
+                    aria-label="Paragraph border"
+                    class="doc-select doc-select-sm"
+                    id="doc-para-border"
+                    title="Paragraph border"
+                  >
+                    <option value="">No border</option>
+                    <option value="1px solid #d0d7de">Thin</option>
+                    <option value="2px solid #ffc93c">Accent</option>
+                  </select>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-clear-para"
+                    title="Clear paragraph formatting"
+                    type="button"
+                  >
+                    Reset ¶
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-undo"
+                    title="Undo (Ctrl+Z)"
+                    type="button"
+                  >
+                    Undo
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-redo"
+                    title="Redo (Ctrl+Y)"
+                    type="button"
+                  >
+                    Redo
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-select-all"
+                    title="Select all (Ctrl+A)"
+                    type="button"
+                  >
+                    All
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-zoom-out"
+                    title="Zoom out"
+                    type="button"
+                  >
+                    −
+                  </button>
+                  <span class="doc-zoom-label" id="doc-zoom-label">100%</span>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-zoom-in"
+                    title="Zoom in"
+                    type="button"
+                  >
+                    +
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    id="doc-zoom-fit"
+                    title="Fit width"
+                    type="button"
+                  >
+                    Fit
+                  </button>
+                </div>
+              </div>
               <div class="editor-body" id="editor-viewer-body">
                 <aside
                   aria-label="Page thumbnails"
@@ -879,6 +1273,16 @@
                 ></aside>
                 <div class="editor-scroll" id="editor-scroll">
                   <div class="editor-content" id="editor-content"></div>
+                </div>
+                <div class="document-canvas-wrap" hidden="" id="document-canvas-wrap">
+                  <div class="document-page" id="document-page">
+                    <div class="document-editor-mount" id="document-editor-mount"></div>
+                  </div>
+                  <div
+                    class="doc-paginated-preview"
+                    hidden=""
+                    id="doc-paginated-preview"
+                  ></div>
                 </div>
                 <aside
                   aria-label="Object properties and layers"
@@ -2659,6 +3063,445 @@
                 <div class="history-eviction" hidden="" id="history-eviction-note"></div>
                 <ul class="history-list" id="history-list"></ul>
               </aside>
+              <aside
+                aria-label="Document tools"
+                class="document-sidebar"
+                hidden=""
+                id="document-sidebar"
+              >
+                <div class="doc-panel-section">
+                  <div class="doc-panel-head">
+                    <span class="sidebar-label">DOCUMENT</span>
+                    <span class="doc-unsaved-badge" hidden="" id="doc-unsaved-badge"
+                      >Unsaved</span
+                    >
+                  </div>
+                  <div class="doc-meta-name" id="doc-meta-name">Untitled.html</div>
+                  <div class="doc-stats-grid">
+                    <div><strong id="doc-stat-words">0</strong><span>Words</span></div>
+                    <div><strong id="doc-stat-chars">0</strong><span>Chars</span></div>
+                    <div><strong id="doc-stat-paras">0</strong><span>Blocks</span></div>
+                  </div>
+                </div>
+                <div class="doc-panel-section">
+                  <div class="sidebar-label">FIND &amp; REPLACE</div>
+                  <input
+                    aria-label="Find text"
+                    class="doc-input"
+                    id="doc-find-input"
+                    placeholder="Find..."
+                    type="text"
+                  />
+                  <input
+                    aria-label="Replace text"
+                    class="doc-input"
+                    id="doc-replace-input"
+                    placeholder="Replace with..."
+                    type="text"
+                  />
+                  <div class="doc-find-options">
+                    <label><input id="doc-find-case" type="checkbox" /> Case</label>
+                    <label><input id="doc-find-whole" type="checkbox" /> Word</label>
+                    <span class="muted" id="doc-find-count">0 matches</span>
+                  </div>
+                  <div class="doc-find-actions">
+                    <button class="subtle compact-btn" id="doc-find-prev" type="button">
+                      Prev
+                    </button>
+                    <button class="subtle compact-btn" id="doc-find-next" type="button">
+                      Next
+                    </button>
+                    <button class="subtle compact-btn" id="doc-replace-one" type="button">
+                      Replace
+                    </button>
+                    <button class="subtle compact-btn" id="doc-replace-all" type="button">
+                      All
+                    </button>
+                  </div>
+                </div>
+                <div class="doc-panel-section">
+                  <div class="sidebar-label">OUTLINE</div>
+                  <div class="doc-outline-list" id="doc-outline-list"></div>
+                </div>
+                <div class="doc-panel-section" id="doc-link-panel">
+                  <div class="sidebar-label">HYPERLINK</div>
+                  <input
+                    aria-label="Link URL"
+                    class="doc-input"
+                    id="doc-link-href"
+                    placeholder="https://example.com"
+                    type="url"
+                  />
+                  <input
+                    aria-label="Link text"
+                    class="doc-input"
+                    id="doc-link-text"
+                    placeholder="Link text (optional)"
+                    type="text"
+                  />
+                  <div class="doc-find-actions">
+                    <button class="subtle compact-btn" id="doc-link-apply" type="button">
+                      Apply
+                    </button>
+                    <button class="subtle compact-btn" id="doc-link-remove" type="button">
+                      Remove
+                    </button>
+                    <button class="subtle compact-btn" id="doc-link-open" type="button">
+                      Open
+                    </button>
+                  </div>
+                </div>
+                <div class="doc-panel-section" id="doc-table-controls">
+                  <div class="sidebar-label">INSERT TABLE</div>
+                  <div class="doc-grid-2">
+                    <label
+                      ><span>Rows</span
+                      ><input
+                        aria-label="Table rows"
+                        class="doc-input"
+                        id="doc-table-rows"
+                        max="200"
+                        min="1"
+                        type="number"
+                        value="3"
+                    /></label>
+                    <label
+                      ><span>Cols</span
+                      ><input
+                        aria-label="Table columns"
+                        class="doc-input"
+                        id="doc-table-cols"
+                        max="20"
+                        min="1"
+                        type="number"
+                        value="3"
+                    /></label>
+                  </div>
+                  <button class="subtle compact-btn" id="doc-table-insert" type="button">
+                    Insert table
+                  </button>
+                </div>
+                <div class="doc-panel-section" hidden="" id="doc-table-context">
+                  <div class="sidebar-label">TABLE ACTIONS</div>
+                  <div class="doc-find-actions">
+                    <button
+                      class="subtle compact-btn"
+                      id="doc-tbl-row-before"
+                      type="button"
+                    >
+                      +Row ↑
+                    </button>
+                    <button
+                      class="subtle compact-btn"
+                      id="doc-tbl-row-after"
+                      type="button"
+                    >
+                      +Row ↓
+                    </button>
+                    <button class="subtle compact-btn" id="doc-tbl-row-del" type="button">
+                      −Row
+                    </button>
+                    <button
+                      class="subtle compact-btn"
+                      id="doc-tbl-col-before"
+                      type="button"
+                    >
+                      +Col ←
+                    </button>
+                    <button
+                      class="subtle compact-btn"
+                      id="doc-tbl-col-after"
+                      type="button"
+                    >
+                      +Col →
+                    </button>
+                    <button class="subtle compact-btn" id="doc-tbl-col-del" type="button">
+                      −Col
+                    </button>
+                    <button class="subtle compact-btn" id="doc-tbl-merge" type="button">
+                      Merge
+                    </button>
+                    <button class="subtle compact-btn" id="doc-tbl-split" type="button">
+                      Split
+                    </button>
+                    <button class="subtle compact-btn" id="doc-tbl-hdr-row" type="button">
+                      Hdr Row
+                    </button>
+                    <button class="subtle compact-btn" id="doc-tbl-hdr-col" type="button">
+                      Hdr Col
+                    </button>
+                    <button class="subtle compact-btn" id="doc-tbl-delete" type="button">
+                      Del Table
+                    </button>
+                  </div>
+                  <div class="doc-find-options">
+                    <label class="doc-color-pick" title="Cell background"
+                      ><span>Fill</span
+                      ><input
+                        aria-label="Cell background"
+                        id="doc-tbl-bg"
+                        type="color"
+                        value="#fff9db"
+                    /></label>
+                    <label class="doc-color-pick" title="Border color"
+                      ><span>Border</span
+                      ><input
+                        aria-label="Cell border color"
+                        id="doc-tbl-border"
+                        type="color"
+                        value="#c9cdd2"
+                    /></label>
+                    <select
+                      aria-label="Cell alignment"
+                      class="doc-select doc-select-sm"
+                      id="doc-tbl-align"
+                    >
+                      <option value="">Align</option>
+                      <option value="left">Left</option>
+                      <option value="center">Center</option>
+                      <option value="right">Right</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="doc-panel-section" hidden="" id="doc-image-context">
+                  <div class="sidebar-label">IMAGE PROPERTIES</div>
+                  <div class="doc-grid-2">
+                    <label
+                      ><span>Width</span
+                      ><input
+                        aria-label="Image width"
+                        class="doc-input"
+                        id="doc-img-width"
+                        max="1600"
+                        min="24"
+                        type="number"
+                    /></label>
+                    <label
+                      ><span>Height</span
+                      ><input
+                        aria-label="Image height"
+                        class="doc-input"
+                        id="doc-img-height"
+                        max="1600"
+                        min="24"
+                        type="number"
+                    /></label>
+                  </div>
+                  <div class="doc-find-options">
+                    <label
+                      ><input checked="" id="doc-img-aspect" type="checkbox" /> Lock
+                      ratio</label
+                    >
+                    <select
+                      aria-label="Image alignment"
+                      class="doc-select doc-select-sm"
+                      id="doc-img-align"
+                    >
+                      <option value="left">Left</option>
+                      <option value="center">Center</option>
+                      <option value="right">Right</option>
+                    </select>
+                  </div>
+                  <input
+                    aria-label="Alt text"
+                    class="doc-input"
+                    id="doc-img-alt"
+                    placeholder="Alternative text"
+                    type="text"
+                  />
+                  <input
+                    aria-label="Image caption"
+                    class="doc-input"
+                    id="doc-img-caption"
+                    placeholder="Caption"
+                    type="text"
+                  />
+                  <div class="doc-find-actions">
+                    <button
+                      class="subtle compact-btn"
+                      id="doc-img-replace-btn"
+                      type="button"
+                    >
+                      Replace
+                    </button>
+                    <button class="subtle compact-btn" id="doc-img-delete" type="button">
+                      Delete
+                    </button>
+                  </div>
+                </div>
+                <div class="doc-import-warnings" hidden="" id="doc-import-warnings"></div>
+                <div class="doc-panel-section" id="doc-page-layout-panel">
+                  <div class="sidebar-label">PAGE LAYOUT</div>
+                  <div class="doc-grid-2">
+                    <select
+                      aria-label="Page size"
+                      class="doc-select"
+                      id="doc-page-preset"
+                    >
+                      <option value="A4">A4</option>
+                      <option value="Letter">Letter</option>
+                      <option value="Legal">Legal</option>
+                      <option value="A3">A3</option>
+                      <option value="A5">A5</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                    <select
+                      aria-label="Orientation"
+                      class="doc-select"
+                      id="doc-page-orient"
+                    >
+                      <option value="portrait">Portrait</option>
+                      <option value="landscape">Landscape</option>
+                    </select>
+                  </div>
+                  <div class="doc-grid-2">
+                    <select
+                      aria-label="Margin preset"
+                      class="doc-select"
+                      id="doc-margin-preset"
+                    >
+                      <option value="normal">Normal</option>
+                      <option value="narrow">Narrow</option>
+                      <option value="moderate">Moderate</option>
+                      <option value="wide">Wide</option>
+                      <option value="custom">Custom</option>
+                    </select>
+                    <select
+                      aria-label="Measurement unit"
+                      class="doc-select"
+                      id="doc-page-unit"
+                    >
+                      <option value="mm">mm</option>
+                      <option value="cm">cm</option>
+                      <option value="in">in</option>
+                      <option value="pt">pt</option>
+                    </select>
+                  </div>
+                  <div class="doc-grid-2">
+                    <label
+                      ><span>Top</span
+                      ><input
+                        aria-label="Margin top"
+                        class="doc-input"
+                        id="doc-margin-top"
+                        step="0.5"
+                        type="number"
+                        value="25.4"
+                    /></label>
+                    <label
+                      ><span>Bottom</span
+                      ><input
+                        aria-label="Margin bottom"
+                        class="doc-input"
+                        id="doc-margin-bottom"
+                        step="0.5"
+                        type="number"
+                        value="25.4"
+                    /></label>
+                    <label
+                      ><span>Left</span
+                      ><input
+                        aria-label="Margin left"
+                        class="doc-input"
+                        id="doc-margin-left"
+                        step="0.5"
+                        type="number"
+                        value="25.4"
+                    /></label>
+                    <label
+                      ><span>Right</span
+                      ><input
+                        aria-label="Margin right"
+                        class="doc-input"
+                        id="doc-margin-right"
+                        step="0.5"
+                        type="number"
+                        value="25.4"
+                    /></label>
+                  </div>
+                  <button class="subtle compact-btn" id="doc-page-apply" type="button">
+                    Apply layout
+                  </button>
+                </div>
+                <div class="doc-panel-section" id="doc-hf-panel">
+                  <div class="sidebar-label">HEADER &amp; FOOTER</div>
+                  <input
+                    aria-label="Header text"
+                    class="doc-input"
+                    id="doc-header-text"
+                    placeholder="Header text..."
+                    type="text"
+                  />
+                  <input
+                    aria-label="Footer text"
+                    class="doc-input"
+                    id="doc-footer-text"
+                    placeholder="Footer text..."
+                    type="text"
+                  />
+                  <div class="doc-find-options">
+                    <label
+                      ><input checked="" id="doc-hf-numbers" type="checkbox" /> Page
+                      numbers</label
+                    >
+                    <label
+                      ><input id="doc-hf-first-diff" type="checkbox" /> Different 1st
+                      page</label
+                    >
+                  </div>
+                  <button class="subtle compact-btn" id="doc-hf-apply" type="button">
+                    Apply header/footer
+                  </button>
+                </div>
+                <div class="doc-panel-section">
+                  <div class="sidebar-label">EXPORT</div>
+                  <input
+                    aria-label="Export filename"
+                    class="doc-input"
+                    id="doc-export-filename"
+                    type="text"
+                  />
+                  <select
+                    aria-label="Export format"
+                    class="doc-select"
+                    id="doc-export-format"
+                  >
+                    <option value="docx">Word Document (.docx)</option>
+                    <option value="pdf">Paginated PDF (.pdf)</option>
+                    <option selected="" value="html">Standalone HTML (.html)</option>
+                    <option value="md">Markdown (.md / .zip)</option>
+                    <option value="txt">Plain Text (.txt)</option>
+                  </select>
+                  <p class="muted doc-export-note" id="doc-export-note"></p>
+                  <div class="doc-find-actions">
+                    <button
+                      class="primary compact-btn"
+                      id="doc-export-prepare"
+                      type="button"
+                    >
+                      Prepare export
+                    </button>
+                    <button class="subtle compact-btn" id="doc-reset-btn" type="button">
+                      Reset
+                    </button>
+                  </div>
+                  <div class="img-export-ready" hidden="" id="doc-export-ready-panel">
+                    <span class="img-export-ready-status" id="doc-export-meta"></span>
+                    <a
+                      class="primary compact-btn doc-download-link"
+                      id="doc-export-download-link"
+                      >Download document</a
+                    >
+                    <button
+                      class="subtle compact-btn"
+                      id="doc-export-cancel"
+                      type="button"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </aside>
               <div class="editor-footer">
                 <span id="editor-status" role="status"> Ready </span>
                 <span> LOCAL SESSION </span>
@@ -2696,13 +3539,23 @@
                 <dt>Unsaved</dt>
                 <dd id="img-prop-unsaved">No</dd>
               </dl>
+              <dl class="inspector-pdf" hidden="" id="inspector-document">
+                <dt>Format</dt>
+                <dd id="doc-prop-format">—</dd>
+                <dt>Words</dt>
+                <dd id="doc-prop-words">0</dd>
+                <dt>Characters</dt>
+                <dd id="doc-prop-chars">0</dd>
+                <dt>Unsaved</dt>
+                <dd id="doc-prop-unsaved">No</dd>
+              </dl>
               <div class="sidebar-label">SESSION</div>
               <p>Changes are kept in memory until you export or leave this page.</p>
             </aside>
           </div>
         </div>
         <input
-          accept=".pdf,.txt,.md,.csv,.json,image/png,image/jpeg,image/webp,image/gif,image/bmp"
+          accept=".pdf,.txt,.md,.markdown,.html,.htm,.docx,.doc,.docm,.csv,.json,image/png,image/jpeg,image/webp,image/gif,image/bmp"
           hidden=""
           id="file-input"
           type="file"

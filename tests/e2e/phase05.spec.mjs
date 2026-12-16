@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { basename, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
 import { test, expect } from '@playwright/test';
+import { validateFirefoxArtifactPath } from './firefox-artifact-path.mjs';
 
 const TINY_PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAADklEQVQI12NgYGBgYAAABQAB' +
@@ -105,17 +104,11 @@ async function triggerExportAndCapture(page, btn, fmt, diag) {
       ]);
       await newPage.waitForLoadState();
       const url = newPage.url();
-      if (!url.startsWith('file://')) {
-        throw new Error(`Unexpected Firefox opened URL: ${url}`);
-      }
-      const filePath = resolve(fileURLToPath(url));
-      const tempRoot = resolve(tmpdir());
-      if (!filePath.startsWith(tempRoot + sep) || !filePath.endsWith('.webp')) {
-        throw new Error(`Unexpected Firefox saved file path: ${filePath}`);
-      }
+      const artifactRoot = dirname(test.info().outputDir);
+      const { filePath, filename } = validateFirefoxArtifactPath(url, { artifactRoot });
       const bytes = readFileSync(filePath);
       await newPage.close();
-      return { filename: basename(filePath), bytes };
+      return { filename, bytes };
     }
 
     const [download] = await Promise.all([

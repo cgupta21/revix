@@ -1,6 +1,6 @@
 # REVIX
 
-Privacy-first file editor and local PDF workspace, previously named PAPERFORGE (v0.5.0 — Phase 01 through Phase 05 verified).
+Privacy-first file editor and local PDF workspace, previously named PAPERFORGE (v0.6.0 — Phase 01 through Phase 06 verified).
 
 ## Run locally
 
@@ -73,3 +73,29 @@ npm run preview
 For Cloudflare Pages, choose no framework preset, `npm run build` as the build command, and `dist` as the output directory.
 
 Infrastructure is migrated to REVIX: local folder `C:\CG_PROJECT\REVIX`, GitHub repository `https://github.com/cgupta21/revix`, Cloudflare Pages project `revix-app`, and website `https://revix-app.pages.dev/`.
+
+## Phase 06A — Core Document Editing Engine (Targeted Verification Accepted)
+
+- **Rich Text Engine**: Lazy-loaded ProseMirror schema-based document editor under `src/document/` (`prosemirror-model`, `prosemirror-state`, `prosemirror-view`, `prosemirror-transform`, `prosemirror-commands`, `prosemirror-history`, `prosemirror-schema-list`, `prosemirror-keymap`, `prosemirror-inputrules`; MIT).
+- **Import & Sanitization**: Blank document creation (`New doc`), UTF-8 `.txt`, `.md`/`.markdown`, and sanitized `.html`/`.htm` import with XSS/event-handler/executable-URL/remote-resource stripping while preserving structured `.csv` and `.json` editing in text mode.
+- **Editing & Formatting**: Bold, italic, underline, strikethrough, superscript, subscript, font family/size, text color, highlight, clear formatting, headings H1–H6, alignment, indent, line/paragraph spacing, bullet/numbered/nested lists, blockquotes, code blocks, and horizontal rules.
+- **Utilities & Export**: Literal bounded find/replace (case-sensitive & whole-word), live heading outline, word/character/block counts, zoom/fit, bounded undo/redo, export baseline tracking, and UTF-8 `.txt` (with formatting-strip notice) or standalone `.html` export.
+
+## Phase 06B — Advanced Document Elements (Targeted Verification Accepted)
+
+- **Tables (`prosemirror-tables`, MIT)**: Configurable row/column insertion, add/delete rows & columns, merge/split cells, column resizing, header rows/columns, cell background/alignment/borders, `Tab`/`Shift+Tab` navigation, multi-cell selection, and table deletion.
+- **Embedded Local Images**: Local PNG/JPEG/WebP insertion (file picker, drag-and-drop, clipboard paste) with signature/dimension/memory validation, stable asset IDs (`DocumentAssetStore`), interactive & numeric resizing with aspect-ratio lock, alignment, alt text, captions, replacement/deletion, and self-contained base64 embedding in standalone HTML exports.
+- **Hyperlinks, Checklists & Advanced Formatting**: Protocol-allowlisted hyperlinks (`http:`, `https:`, `mailto:`, `tel:`, relative), interactive checklists (`task_list`/`task_item`), paragraph shading, borders, space before/after, and paragraph formatting reset.
+- **Allowlist Clipboard Sanitization (`dompurify`, Apache-2.0 / MPL-2.0)**: Structured copy/paste sanitization preventing scripts, event handlers, unsafe CSS, executable URLs, and external image fetching.
+
+## Phase 06C — DOCX Interoperability, Page Layout & Multi-Format Export (Targeted Verification Accepted)
+
+- **DOCX Import & Security (`fflate` + bounded XML parser)**: Validates ZIP magic, entry counts, compression ratios, path traversal, XXE (`<!DOCTYPE`/`<!ENTITY`), macro-enabled `.docm`, and legacy `.doc` before importing paragraphs, headings, inline marks, alignment/spacing/indent, lists, tables, PNG/JPEG/WebP images, hyperlinks, page size/margins/orientation, headers/footers, and page breaks with an import compatibility summary.
+- **DOCX Export (`docx`, MIT)**: Lazy-loaded genuine WordprocessingML `.docx` export preserving formatting, tables, embedded images, hyperlinks, page layout, headers/footers, and page numbers.
+- **Page Layout, Pagination & Multi-Format Export**: Physical `pt`/`mm`/`cm`/`in` layout model (`A3`/`A4`/`A5`/`Letter`/`Legal`/`Custom`, Portrait/Landscape, margin presets), deterministic paginated preview, searchable paginated PDF export (`pdf-lib` + `@pdf-lib/fontkit` + `LiberationSans` TTF), Markdown export (`.md` or `.zip` with `assets/`), HTML, and TXT via the unified prepared-export interface.
+
+## Phase 06D — Document Engine Integration, Security & Final Verification (Complete — Owner-Verified Acceptance)
+
+- **Unicode PDF & Script Protection**: Lazy-loaded `@pdf-lib/fontkit` (**MIT**) + local `LiberationSans-Regular.ttf` / `LiberationSans-Bold.ttf` (**SIL OFL 1.1**) supporting English, Extended Latin, Cyrillic, Greek, and NFC combining characters; explicitly blocks lossy PDF export for unsupported/complex scripts (Devanagari/Hindi, Kannada, CJK, Arabic/RTL, Emoji) with `.html`/`.docx` recommendations instead of silent `?` replacement.
+- **Lifecycle, Accessibility & Integration**: `gcAssets` asset retention across undo/redo, stale export rejection, `#dialog-confirm` focus restoration, and responsive mobile table overflow.
+- **Release Baseline (`v0.6.0`)**: `99/99` unit tests, `63/63` Chromium, `63/63` Firefox, `63/63` WebKit (`288/288` total executions across `162` unique test cases; `0` failures; `npm audit`: `0` vulnerabilities). See `docs/PHASE-06-REPORT.md`.
