@@ -1,6 +1,6 @@
 # REVIX v0.8.0 release acceptance
 
-**Phase 09 acceptance and v0.8.0 release baseline.** The owner authorized Phase 10. The Phase 09 evidence below describes the pre-version-bump artifact. Production deployment and live acceptance remain Phase 10 gates.
+**Phase 09 acceptance and v0.8.0 release baseline.** The owner authorized Phase 10. The Phase 09 evidence below describes the pre-version-bump artifact. Phase 10 deployment and live acceptance passed. See the production results below.
 
 ## Security findings and corrections
 
@@ -64,4 +64,29 @@ The entry JavaScript is 325 B above the Phase 08 baseline of 49,749 B and remain
 
 ## Release gate
 
-The authorized release is v0.8.0. Maintain the existing Cloudflare Pages project and static output. Deployment configuration, release notes, the README, security and privacy documentation, licensing and the roadmap are prepared. The candidate build, browser tests and Pages smoke checks ran locally. Phase 10 remains open until an authorized deployment and production verification are recorded. [Deployment procedure](DEPLOYMENT.md) · [Development roadmap](DEVELOPMENT-ROADMAP.md) · [Release notes](RELEASE-NOTES-0.8.0.md)
+The authorized release is v0.8.0. Maintain the existing Cloudflare Pages project and static output. Deployment configuration, release notes, the README, security and privacy documentation, licensing and the roadmap are prepared. The candidate build, browser tests and Pages smoke checks ran locally. The production deployment and verification are recorded below. [Deployment procedure](DEPLOYMENT.md) · [Development roadmap](DEVELOPMENT-ROADMAP.md) · [Release notes](RELEASE-NOTES-0.8.0.md)
+
+## Phase 10 production acceptance
+
+**Accepted.** Cloudflare Pages deployed REVIX v0.8.0 through the project’s Git integration. Production verification completed on 17 December 2026 IST. The roadmap is 16/16.
+
+| Release evidence                  | Result                                                                                                                                                                                                                                          |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deployed commit and annotated tag | `aa50fe958288ff89bfa38fb03002f84b1c8caf10` · `v0.8.0`                                                                                                                                                                                           |
+| Cloudflare Pages deployment       | `23303298-6593-47ac-ac1b-437772f63374` · successful Pages check on the release commit                                                                                                                                                           |
+| Production release identity       | `fc1175e482ffa916c904c4e26035a1ca`                                                                                                                                                                                                              |
+| Final local verification          | 150/150 unit tests, 9/9 targeted service-worker checks across Chromium, Firefox and WebKit, and zero npm advisories                                                                                                                             |
+| Accepted Phase 09 regression      | 150 unit tests and 84 browser tests per engine, 402/402 in total. Phase 10 changed version metadata and verification tooling, so the browser rerun focused on the service-worker lifecycle.                                                     |
+| Production HTTP                   | 319 unique manifest entries. 318 SHA-256 asset checks passed. The remaining entry is the manifest itself. The worker’s embedded manifest matched the published JSON.                                                                            |
+| Production browser smoke          | 7/7 scenarios passed across the first run and the targeted retry. Covered PDF, image and rich document editing and export, English OCR, searchable PDF, PWA assets and offline preparation, cold offline reload, mobile layout and both themes. |
+| Existing production client        | A real v0.7.0 tab with unsaved synthetic text retained it without navigating while a new tab started on v0.8.0. Live v0.7.0 did not have a registered worker. The worker-to-worker transition was verified separately on all three engines.     |
+| JavaScript entry                  | 50,074 B raw, 16,192 B gzip and 14,391 B Brotli                                                                                                                                                                                                 |
+| Offline assets                    | 58,101,608 B in the published manifest                                                                                                                                                                                                          |
+
+The same Windows checkout produced release ID `c0046f0bc880aa76d5300133799e9de9` on repeated builds. Pages generated a different identity. The live manifest matched the verified local asset digests after accounting for 21 differences from SVG line endings, the generated favicon path and its HTML reference. The production worker logic matched, and all 318 published asset bodies passed verification against the production manifest.
+
+The live site returned the expected CSP, companion security headers, service-worker scope, cache policy and JavaScript, CSS, WASM and manifest types. Missing resources returned HTTP 404. Browser diagnostics showed no uncaught errors or unexpected failed requests in the successful PWA retry. Tesseract logged its informational resolution estimate at console error level. The first PWA smoke exceeded its 30-second localhost test budget. It passed with a 120-second production budget and the same assertions.
+
+Complex PDFs can still strain client resources. Browsers can evict offline data, and users need to export in-memory work before closing a workspace. The rights notice remains in place.
+
+[GitHub release](https://github.com/cgupta21/revix/releases/tag/v0.8.0) · [Production site](https://revix-app.pages.dev/)
