@@ -15,6 +15,7 @@ test('Phase 06B: table creation, cell merge/split, styling, and undo/redo', asyn
 }) => {
   await openNewDoc(page);
 
+  await page.locator('[data-doc-tab="insert"]').click();
   await page.locator('#doc-table-rows').fill('3');
   await page.locator('#doc-table-cols').fill('3');
   await page.locator('#doc-table-insert').click();
@@ -29,6 +30,7 @@ test('Phase 06B: table creation, cell merge/split, styling, and undo/redo', asyn
   await page.locator('#doc-tbl-row-after').click();
   await expect(table.locator('tr')).toHaveCount(4);
 
+  await page.locator('[data-doc-tab="home"]').click();
   await page.locator('#doc-undo').click();
   await expect(table.locator('tr')).toHaveCount(3);
   await page.locator('#doc-redo').click();
@@ -50,6 +52,7 @@ test('Phase 06B: local image insertion, resize, caption, deletion, and HTML expo
     return c.toDataURL('image/png');
   });
 
+  await page.locator('[data-doc-tab="insert"]').click();
   await page.locator('#doc-image-file-input').setInputFiles({
     name: 'banner.png',
     mimeType: 'image/png',
@@ -68,6 +71,8 @@ test('Phase 06B: local image insertion, resize, caption, deletion, and HTML expo
   await expect(fig.locator('figcaption')).toHaveText('Local Banner');
 
   // Export standalone HTML and verify self-contained data URI (no blob: URL)
+  await page.locator('#export').click();
+  await expect(page.locator('#dialog-doc-export')).toBeVisible();
   await page.locator('#doc-export-format').selectOption('html');
   await page.locator('#doc-export-prepare').click();
   const [dl] = await Promise.all([
@@ -109,6 +114,7 @@ test('Phase 06B: hyperlinks, checklists, and unsafe HTML blocking without extern
   await expect(editor.locator('li[data-checked="true"]')).toBeVisible();
 
   // Hyperlink rejection & safe insertion
+  await page.locator('[data-doc-tab="insert"]').click();
   await page.locator('#doc-link-href').fill('javascript:alert(1)');
   await page.locator('#doc-link-text').fill('Bad');
   await page.locator('#doc-link-apply').click();

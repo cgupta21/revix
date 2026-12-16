@@ -147,6 +147,7 @@ export class DocumentWorkspaceUI {
     this.populateSelects();
     this.zoomPercent = 100;
     this.applyZoom();
+    this.setRibbonTab('home');
     this.syncExportFilename();
     this.syncUI();
     this.viewerBody?.setAttribute('data-document-ready', 'true');
@@ -155,6 +156,8 @@ export class DocumentWorkspaceUI {
   unmount() {
     this.viewerBody?.removeAttribute('data-document-ready');
     this.invalidatePreparedExport();
+    const expDlg = document.getElementById('dialog-doc-export');
+    if (expDlg?.open) expDlg.close();
     if (this.view) {
       this.view.destroy();
       this.view = null;
@@ -583,8 +586,50 @@ export class DocumentWorkspaceUI {
       this.syncPaginatedPreview();
     });
 
+    for (const tabBtn of document.querySelectorAll('[data-doc-tab]')) {
+      this._on(tabBtn, 'click', () => {
+        this.setRibbonTab(tabBtn.dataset.docTab);
+      });
+    }
+    const tabList = document.querySelector('.doc-ribbon-tabs');
+    this._on(tabList, 'keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const tabs = Array.from(document.querySelectorAll('[data-doc-tab]'));
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      const next =
+        tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      next?.focus();
+      this.setRibbonTab(next?.dataset.docTab);
+    });
+
+    const panelToggle = document.getElementById('doc-panel-toggle');
+    this._on(panelToggle, 'click', () => {
+      if (!this.sidebarEl) return;
+      const collapsed = this.sidebarEl.dataset.collapsed === 'true';
+      this.sidebarEl.dataset.collapsed = collapsed ? 'false' : 'true';
+      panelToggle.setAttribute('aria-expanded', collapsed ? 'true' : 'false');
+    });
+
+    const exportDlg = document.getElementById('dialog-doc-export');
+    this._on(exportDlg, 'close', () => {
+      const target = this._exportReturnFocus;
+      this._exportReturnFocus = null;
+      if (target && typeof target.focus === 'function' && target.isConnected) {
+        target.focus();
+        requestAnimationFrame(() => {
+          if (document.activeElement !== target && target.isConnected) {
+            target.focus();
+          }
+        });
+      }
+    });
+
     this._on(document.getElementById('doc-export-cancel'), 'click', () => {
       this.invalidatePreparedExport();
+      const dlg = document.getElementById('dialog-doc-export');
+      if (dlg?.open) dlg.close();
     });
 
     const dlLink = document.getElementById('doc-export-download-link');
@@ -595,6 +640,56 @@ export class DocumentWorkspaceUI {
       this.onStateChange();
       this.onStatus(`Download started: ${this.preparedExport.fileName}`);
     });
+  }
+
+  setRibbonTab(tabName = 'home') {
+    const valid = ['home', 'insert', 'layout', 'review', 'view'];
+    const activeTab = valid.includes(tabName) ? tabName : 'home';
+    this.activeRibbonTab = activeTab;
+
+    for (const btn of document.querySelectorAll('[data-doc-tab]')) {
+      btn.setAttribute(
+        'aria-selected',
+        btn.dataset.docTab === activeTab ? 'true' : 'false',
+      );
+    }
+    for (const panel of document.querySelectorAll('[data-doc-panel]')) {
+      panel.hidden = panel.dataset.docPanel !== activeTab;
+    }
+    this._syncSidebarContext();
+  }
+
+  _syncSidebarContext() {
+    if (!this.sidebarEl) return;
+    const activeTab = this.activeRibbonTab || 'home';
+    for (const sec of this.sidebarEl.querySelectorAll(
+      '.doc-panel-section[data-doc-contexts]',
+    )) {
+      const contexts = (sec.dataset.docContexts || '').split(/\s+/).filter(Boolean);
+      const matchesTab = contexts.includes(activeTab);
+      if (sec.id === 'doc-table-context' || sec.id === 'doc-image-context') {
+        sec.dataset.tabAllowed = matchesTab ? 'true' : 'false';
+        if (!matchesTab) sec.hidden = true;
+      } else {
+        sec.hidden = !matchesTab;
+      }
+    }
+  }
+
+  openExportDialog() {
+    const active = document.activeElement;
+    this._exportReturnFocus =
+      active instanceof HTMLElement && active !== document.body
+        ? active
+        : document.getElementById('export');
+    this.syncExportFilename();
+    this.syncExportFormatNote();
+    const dlg = document.getElementById('dialog-doc-export');
+    if (dlg && !dlg.open) {
+      dlg.showModal?.();
+      const focusTarget = document.getElementById('doc-export-filename');
+      focusTarget?.focus?.();
+    }
   }
 
   adjustZoom(delta) {
@@ -872,7 +967,10 @@ export class DocumentWorkspaceUI {
     if (paraBorder) paraBorder.value = active.border || '';
 
     const tableCtx = document.getElementById('doc-table-context');
-    if (tableCtx) tableCtx.hidden = !active.inTable;
+    if (tableCtx) {
+      const allow = tableCtx.dataset.tabAllowed !== 'false';
+      tableCtx.hidden = !allow || !active.inTable;
+    }
     const mergeBtn = document.getElementById('doc-tbl-merge');
     if (mergeBtn) mergeBtn.disabled = !active.canMergeCells;
     const splitBtn = document.getElementById('doc-tbl-split');
@@ -880,7 +978,8 @@ export class DocumentWorkspaceUI {
 
     const imgCtx = document.getElementById('doc-image-context');
     if (imgCtx) {
-      imgCtx.hidden = !active.selectedImage;
+      const allowImg = imgCtx.dataset.tabAllowed !== 'false';
+      imgCtx.hidden = !allowImg || !active.selectedImage;
       if (active.selectedImage) {
         const a = active.selectedImage.attrs;
         const wEl = document.getElementById('doc-img-width');

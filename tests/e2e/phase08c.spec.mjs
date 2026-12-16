@@ -299,6 +299,8 @@ test('Phase 08C: Cold-start offline Rich Document editing and export', async ({
       await page.keyboard.type('REVIX Offline Document 08C');
       await expect(pm).toContainText('REVIX Offline Document 08C');
 
+      await page.locator('#export').click();
+      await expect(page.locator('#dialog-doc-export')).toBeVisible();
       await page.locator('#doc-export-format').selectOption('html');
       await page.locator('#doc-export-prepare').click();
       await expect(page.locator('#doc-export-ready-panel')).toBeVisible({

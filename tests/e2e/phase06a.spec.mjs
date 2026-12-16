@@ -77,18 +77,22 @@ test('Phase 06A: find and replace, undo/redo, and TXT/HTML export', async ({ pag
   await editor.click();
   await page.keyboard.type('Alpha beta alpha');
 
+  await page.locator('[data-doc-tab="review"]').click();
   await page.locator('#doc-find-input').fill('alpha');
   await expect(page.locator('#doc-find-count')).toContainText('of 2');
   await page.locator('#doc-replace-input').fill('omega');
   await page.locator('#doc-replace-all').click();
   await expect(editor).toContainText('omega beta omega');
 
+  await page.locator('[data-doc-tab="home"]').click();
   await page.locator('#doc-undo').click();
   await expect(editor).toContainText('Alpha beta alpha');
   await page.locator('#doc-redo').click();
   await expect(editor).toContainText('omega beta omega');
 
   // Export HTML
+  await page.locator('#export').click();
+  await expect(page.locator('#dialog-doc-export')).toBeVisible();
   await page.locator('#doc-export-format').selectOption('html');
   await page.locator('#doc-export-prepare').click();
   await expect(page.locator('#doc-export-ready-panel')).toBeVisible();

@@ -636,10 +636,17 @@ function syncWorkspaceChrome() {
   $('#image-sidebar').hidden = !imageReady;
   $('#inspector-image').hidden = !imageReady;
 
+  const wsBody = $('.workspace-body');
+  if (wsBody) wsBody.dataset.workspaceMode = current.kind;
+  const topToolbar = $('.editor > .toolbar');
+  if (topToolbar) topToolbar.hidden = docReady;
+
   $('#document-toolbar').hidden = !docReady;
   $('#document-canvas-wrap').hidden = !docReady;
   $('#document-sidebar').hidden = !docReady;
   $('#inspector-document').hidden = !docReady;
+  const docStats = $('#doc-status-stats');
+  if (docStats) docStats.hidden = !docReady;
 
   $('#ocr-toolbar').hidden = !ocrReady;
   $('#ocr-workspace').hidden = !ocrReady;
@@ -1262,7 +1269,7 @@ async function exportFile() {
   }
 
   if (current.kind === 'document' && docSession?.state && docUI) {
-    docUI.prepareExport();
+    docUI.openExportDialog();
     return;
   }
 

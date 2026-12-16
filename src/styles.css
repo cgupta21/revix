@@ -2202,14 +2202,112 @@ h2 {
   display: none;
 }
 
+.workspace-body[data-workspace-mode='document'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace-body[data-workspace-mode='document'] > .sidebar,
+.workspace-body[data-workspace-mode='document'] > .inspector {
+  display: none;
+}
+.workspace-body[data-workspace-mode='document'] .editor-body {
+  height: min(72vh, 720px);
+  min-height: 480px;
+}
+.editor > .toolbar[hidden] {
+  display: none;
+}
+.doc-status-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.doc-status-stats[hidden] {
+  display: none;
+}
+.doc-status-stats strong {
+  color: var(--text);
+}
+.doc-export-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: min(360px, 86vw);
+}
+.doc-export-dialog-body h3 {
+  margin: 0 0 0.2rem;
+}
 .document-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  align-items: center;
-  padding: 0.45rem 0.75rem;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
   border-bottom: 1px solid var(--border);
-  background: var(--surface-alt);
+  background: var(--surface-2);
+}
+.doc-ribbon-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.doc-ribbon-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.doc-ribbon-tab {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.doc-ribbon-tab:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.doc-ribbon-tab[aria-selected='true'] {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--border);
+  border-bottom-color: var(--accent);
+}
+.doc-ribbon-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 5px;
+  min-width: 0;
+}
+.doc-ribbon-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 7px 12px;
+  background: var(--surface);
+}
+.doc-ribbon-panel[hidden] {
+  display: none;
+}
+.doc-ribbon-hint {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .doc-toolbar-group {
@@ -2348,15 +2446,19 @@ h2 {
 }
 
 .document-sidebar {
-  width: 270px;
+  width: 296px;
   flex-shrink: 0;
+  height: 100%;
   border-left: 1px solid var(--border);
-  background: var(--surface-alt);
-  padding: 0.65rem;
+  background: var(--surface-2);
+  padding: 0.75rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+.document-sidebar[data-collapsed='true'] {
+  display: none;
 }
 
 .doc-panel-section {
@@ -2482,8 +2584,14 @@ h2 {
 
 .doc-grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.35rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.doc-grid-2 > label,
+.doc-grid-2 > select {
+  min-width: 0;
+  width: 100%;
 }
 
 .doc-grid-2 label {
@@ -2491,6 +2599,15 @@ h2 {
   flex-direction: column;
   gap: 0.15rem;
   font-size: 0.72rem;
+}
+
+.document-sidebar .doc-input,
+.document-sidebar .doc-select,
+.doc-export-dialog-body .doc-input,
+.doc-export-dialog-body .doc-select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .revix-doc-prosemirror table {
@@ -2709,11 +2826,31 @@ h2 {
   padding-left: 1.1rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
+  .workspace-body[data-workspace-mode='document'] .editor-body {
+    flex-direction: column;
+    height: auto;
+    min-height: 440px;
+  }
+  .workspace-body[data-workspace-mode='document'] .document-canvas-wrap {
+    width: 100%;
+    min-height: 360px;
+    max-height: 62vh;
+  }
   .document-sidebar {
     width: 100%;
+    height: auto;
+    max-height: 340px;
     border-left: none;
     border-top: 1px solid var(--border);
+  }
+  .doc-ribbon-tab {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .document-toolbar .compact-btn,
+  .document-sidebar .compact-btn {
+    min-height: 34px;
   }
   .document-page {
     padding: 1rem;

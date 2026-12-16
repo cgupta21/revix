@@ -80,6 +80,8 @@ test('Phase 06D: independent DOCX import, Unicode PDF block on complex script, a
   // Complex script (Devanagari) blocks lossy PDF export with actionable message
   await editor.click();
   await page.keyboard.type(' नमस्ते');
+  await page.locator('#export').click();
+  await expect(page.locator('#dialog-doc-export')).toBeVisible();
   await page.locator('#doc-export-format').selectOption('pdf');
   await page.locator('#doc-export-prepare').click();
   await expect(page.locator('#editor-status')).toContainText('PDF export blocked');
@@ -90,7 +92,7 @@ test('Phase 06D: independent DOCX import, Unicode PDF block on complex script, a
   await page.locator('#doc-export-prepare').click();
   await expect(page.locator('#doc-export-ready-panel')).toBeVisible();
   await page.locator('#doc-export-cancel').click();
-  await expect(page.locator('#doc-export-ready-panel')).toBeHidden();
+  await expect(page.locator('#dialog-doc-export')).toBeHidden();
   expect(externalRequests).toEqual([]);
 });
 
@@ -128,6 +130,8 @@ test('Phase 06D: Sample, TXT, Markdown (checklist + table), HTML rendering, mode
   );
 
   // Export HTML and verify actual exported bytes
+  await page.locator('#export').click();
+  await expect(page.locator('#dialog-doc-export')).toBeVisible();
   await page.locator('#doc-export-format').selectOption('html');
   await page.locator('#doc-export-prepare').click();
   await expect(page.locator('#doc-export-ready-panel')).toBeVisible();
@@ -138,6 +142,7 @@ test('Phase 06D: Sample, TXT, Markdown (checklist + table), HTML rendering, mode
   const htmlChunks = [];
   for await (const ch of await htmlDl.createReadStream()) htmlChunks.push(ch);
   expect(Buffer.concat(htmlChunks).toString('utf8')).toContain('Verify outline');
+  await page.locator('#doc-export-cancel').click();
 
   // 3. TXT file opens and renders content
   await page.locator('#file-input').setInputFiles({
@@ -160,4 +165,126 @@ test('Phase 06D: Sample, TXT, Markdown (checklist + table), HTML rendering, mode
   await page.locator('#sample').click();
   await expect(page.locator('.text-page')).toHaveValue(/REVIX \/ SAMPLE REPORT/);
   expect(pageErrors).toEqual([]);
+});
+
+test('Phase 06D: desktop side-by-side layout, unclipped margin inputs, bounded long-DOCX height, and ribbon tabs', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  // Build 500-block (~3,000+ word) DOCX
+  const paras = [];
+  for (let i = 1; i <= 500; i++) {
+    paras.push(
+      `<w:p><w:r><w:t>Block ${i}: REVIX word processor layout verification paragraph.</w:t></w:r></w:p>`,
+    );
+  }
+  const largeDocx = zipSync({
+    '[Content_Types].xml': strToU8(
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>',
+    ),
+    '_rels/.rels': strToU8(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    ),
+    'word/document.xml': strToU8(
+      `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paras.join('')}</w:body></w:document>`,
+    ),
+  });
+
+  await page.locator('#file-input').setInputFiles({
+    name: 'long-500-blocks.docx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    buffer: Buffer.from(largeDocx),
+  });
+  await expect(page.locator('#editor-viewer-body')).toHaveAttribute(
+    'data-document-ready',
+    'true',
+  );
+
+  // 1. Sidebar sits alongside (to the right of) canvas, not stacked below, and workspace height is bounded
+  const layout = await page.evaluate(() => {
+    const body = document.getElementById('editor-viewer-body').getBoundingClientRect();
+    const canvas = document
+      .getElementById('document-canvas-wrap')
+      .getBoundingClientRect();
+    const sidebar = document.getElementById('document-sidebar').getBoundingClientRect();
+    return {
+      bodyHeight: body.height,
+      canvasRight: canvas.x + canvas.width,
+      sidebarX: sidebar.x,
+      sidebarY: sidebar.y,
+      canvasBottom: canvas.y + canvas.height,
+      docOverflow: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+  expect(layout.docOverflow).toBe(false);
+  expect(layout.bodyHeight).toBeLessThanOrEqual(760);
+  expect(layout.sidebarX).toBeGreaterThanOrEqual(layout.canvasRight - 2);
+  expect(layout.sidebarY).toBeLessThan(layout.canvasBottom);
+
+  // 2. Layout tab shows margins without clipping inside sidebar
+  await page.locator('[data-doc-tab="layout"]').click();
+  const marginBounds = await page.evaluate(() => {
+    const sb = document.getElementById('document-sidebar').getBoundingClientRect();
+    const ids = [
+      'doc-margin-top',
+      'doc-margin-bottom',
+      'doc-margin-left',
+      'doc-margin-right',
+    ];
+    return ids.map((id) => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      return {
+        id,
+        fitsRight: r.x + r.width <= sb.x + sb.width + 1,
+        fitsLeft: r.x >= sb.x - 1,
+      };
+    });
+  });
+  for (const m of marginBounds) {
+    expect(m.fitsLeft).toBe(true);
+    expect(m.fitsRight).toBe(true);
+  }
+
+  // 3. Stats live in compact status bar
+  await expect(page.locator('#doc-status-stats')).toBeVisible();
+  await expect(page.locator('#doc-stat-paras')).toHaveText('500');
+
+  // 4. Switching ribbon tabs preserves editor selection and formatting
+  await page.locator('[data-doc-tab="home"]').click();
+  const firstPara = page.locator('.revix-doc-prosemirror p').first();
+  await firstPara.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' TabKeep');
+  await page.keyboard.down('Shift');
+  for (let i = 0; i < 7; i += 1) {
+    await page.keyboard.press('ArrowLeft');
+  }
+  await page.keyboard.up('Shift');
+  await page.locator('#doc-bold').click();
+  await page.locator('[data-doc-tab="review"]').click();
+  await page.locator('[data-doc-tab="home"]').click();
+  const selectedText = await page.evaluate(() => window.getSelection()?.toString() || '');
+  expect(selectedText).toBe('TabKeep');
+  await expect(page.locator('.revix-doc-prosemirror strong')).toContainText('TabKeep');
+
+  // 5. Export dialog keyboard Escape, focus restoration, and edit invalidation
+  const exportBtn = page.locator('#export');
+  await exportBtn.focus();
+  await exportBtn.click();
+  const exportDialog = page.locator('#dialog-doc-export');
+  await expect(exportDialog).toBeVisible();
+  await page.locator('#doc-export-prepare').click();
+  await expect(page.locator('#doc-export-ready-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(exportDialog).toBeHidden();
+  await expect(exportBtn).toBeFocused();
+
+  // Editing invalidates prepared export
+  await firstPara.click();
+  await page.keyboard.type('!');
+  await exportBtn.click();
+  await expect(page.locator('#doc-export-ready-panel')).toBeHidden();
+  await page.keyboard.press('Escape');
 });

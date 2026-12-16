@@ -18,9 +18,11 @@ test('Phase 06C: page layout, pagination preview, headers/footers, and page brea
   const editor = page.locator('.revix-doc-prosemirror');
   await editor.click();
   await page.keyboard.type('First Page Heading');
+  await page.locator('[data-doc-tab="insert"]').click();
   await page.locator('#doc-page-break').click();
   await page.keyboard.type('Second Page Content');
 
+  await page.locator('[data-doc-tab="layout"]').click();
   await page.locator('#doc-page-preset').selectOption('Letter');
   await page.locator('#doc-page-orient').selectOption('landscape');
   await page.locator('#doc-page-apply').click();
@@ -29,6 +31,7 @@ test('Phase 06C: page layout, pagination preview, headers/footers, and page brea
   await page.locator('#doc-footer-text').fill('REVIX Footer');
   await page.locator('#doc-hf-apply').click();
 
+  await page.locator('[data-doc-tab="view"]').click();
   await page.locator('#doc-preview-toggle').click();
   await expect(page.locator('#doc-paginated-preview')).toBeVisible();
   await expect(page.locator('#doc-page-indicator')).toHaveText('Page 1 of 2');
@@ -49,6 +52,8 @@ test('Phase 06C: DOCX export, PDF export, Markdown export, and DOCX re-import', 
   await page.keyboard.type('Phase 06C Interop Test');
 
   // DOCX export
+  await page.locator('#export').click();
+  await expect(page.locator('#dialog-doc-export')).toBeVisible();
   await page.locator('#doc-export-format').selectOption('docx');
   await page.locator('#doc-export-prepare').click();
   await expect(page.locator('#doc-export-ready-panel')).toBeVisible();
@@ -85,6 +90,7 @@ test('Phase 06C: DOCX export, PDF export, Markdown export, and DOCX re-import', 
   expect(mdText).toContain('Phase 06C Interop Test');
 
   // Re-import exported DOCX (no unsaved changes after download!)
+  await page.locator('#doc-export-cancel').click();
   await page.locator('#file-input').setInputFiles({
     name: 'roundtrip.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
