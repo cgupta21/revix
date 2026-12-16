@@ -118,6 +118,149 @@ function closeDocumentMode() {
   }
 }
 
+let ocrEnginePromise = null;
+let ocrSession = null;
+let ocrUI = null;
+
+async function ensureOcrEngine() {
+  if (!ocrEnginePromise) {
+    ocrEnginePromise = Promise.all([
+      import('./ocr/session.js'),
+      import('./ocr/workspace-ui.js'),
+    ]);
+  }
+  const [{ OcrSession }, { OcrWorkspaceUI, decodeImageBytesInBrowser }] =
+    await ocrEnginePromise;
+  if (!ocrSession) {
+    ocrSession = new OcrSession({ decodeImage: decodeImageBytesInBrowser });
+  }
+  if (!ocrUI) {
+    ocrUI = new OcrWorkspaceUI({
+      viewerBody: $('#editor-viewer-body'),
+      toolbarEl: $('#ocr-toolbar'),
+      workspaceEl: $('#ocr-workspace'),
+      sidebarEl: $('#ocr-sidebar'),
+      onStateChange: () => syncWorkspaceChrome(),
+      onStatus: (msg) => setStatus(msg),
+      onTransferToDocument: async (text, sourceName) => {
+        if (docSession?.hasUnsavedChanges) {
+          const ok = await confirmDiscardUnsaved(
+            'Discard existing unsaved document changes and transfer OCR text?',
+          );
+          if (!ok) return;
+        }
+        const token = ++generation;
+        closeOcrMode();
+        const { docSession: session, docUI: ui } = await ensureDocumentEngine();
+        if (token !== generation) return;
+        const baseName = (sourceName || 'OCR').replace(/\.[^.]+$/, '') + '.txt';
+        current = { kind: 'document', name: baseName, text: '' };
+        session.openFromText({ text: text || '', fileName: baseName, ext: 'txt' });
+        ui.mount(session);
+        syncWorkspaceChrome();
+        setStatus('Transferred OCR text to Document Editor');
+      },
+    });
+  }
+  return { ocrSession, ocrUI };
+}
+
+function closeOcrMode() {
+  if (ocrUI) {
+    ocrUI.unmount();
+  }
+  if (ocrSession) {
+    ocrSession.close().catch(() => {});
+  }
+}
+
+async function openOcrMode({ fromCurrentImage = false, fromCurrentPdf = false } = {}) {
+  const token = ++generation;
+  let carried = null;
+  let carriedPdf = null;
+  if (fromCurrentImage && current.kind === 'image' && imageSession.isLoaded) {
+    const rendered = imageSession.renderToCanvas?.({ includeSelection: false });
+    const orig = imageSession.originalCanvas;
+    if (rendered) {
+      const rCtx = rendered.getContext('2d');
+      const rData = rCtx.getImageData(0, 0, rendered.width, rendered.height);
+      let oData = null;
+      if (orig) {
+        const oCtx = orig.getContext('2d');
+        oData = oCtx.getImageData(0, 0, orig.width, orig.height).data;
+      }
+      carried = {
+        fileName: current.name || 'image.png',
+        width: rendered.width,
+        height: rendered.height,
+        rgba: rData.data,
+        originalRgba: oData,
+      };
+    }
+  } else if (fromCurrentPdf && current.kind === 'pdf' && pdfSession.isLoaded) {
+    const { resolveWorkspacePdfBytes } = await import('./ocr/pdf-source.js');
+    const summary = pdfSession.getOcrSourceSummary();
+    let sourceChoice = 'edited';
+    if (summary.hasEdits && summary.canUseOriginal) {
+      const useEdited = await confirmDiscardUnsaved(
+        `This PDF has ${summary.editReasons.join(', ')}. Click Confirm to run OCR on the current edited PDF, or Cancel to use the original unedited PDF.`,
+      );
+      sourceChoice = useEdited ? 'edited' : 'original';
+    }
+    const resolved = await resolveWorkspacePdfBytes(pdfSession, { sourceChoice });
+    if (token !== generation) return;
+    if (!resolved.ok) {
+      setStatus(resolved.error || 'Unable to prepare PDF for OCR.');
+      return;
+    }
+    const editWarnings = summary.hasEdits
+      ? [
+          `Source: ${resolved.sourceChoice === 'original' ? 'Original PDF' : 'Current edited PDF'} (${summary.editReasons.join(', ')}).`,
+        ]
+      : [];
+    carriedPdf = {
+      bytes: resolved.bytes,
+      fileName: resolved.fileName || current.name || 'document.pdf',
+      initialPage: summary.currentPage || 1,
+      selectedPages: summary.selectedPageNumbers || [],
+      editWarnings,
+      sourceChoice: resolved.sourceChoice,
+    };
+  }
+  await pdfSession.close();
+  imageController.unmountStage();
+  imageSession.close();
+  closeDocumentMode();
+  closeOcrMode();
+  if (token !== generation) return;
+  revokeObjectUrl();
+  current = {
+    kind: 'ocr',
+    name: carried?.fileName || carriedPdf?.fileName || 'OCR Workspace',
+    text: '',
+  };
+  setStatus('Initializing OCR workspace…');
+  const { ocrSession: session, ocrUI: ui } = await ensureOcrEngine();
+  if (token !== generation) return;
+  if (carried) {
+    session.setImagePixels(carried);
+  } else if (carriedPdf) {
+    const pdfRes = await session.openPdfBytes(carriedPdf.bytes, carriedPdf);
+    if (!pdfRes.ok && !pdfRes.stale) {
+      setStatus(pdfRes.error || 'Unable to open PDF in OCR workspace.');
+    }
+  }
+  ui.mount(session);
+  syncWorkspaceChrome();
+  setStatus(
+    carriedPdf
+      ? `OCR workspace ready with PDF (${session.pdfPageCount} page(s))`
+      : carried
+        ? 'OCR workspace ready with image'
+        : 'OCR workspace ready',
+  );
+}
+
 function setStatus(message) {
   statusGeneration++;
   $('#editor-status').textContent = message;
@@ -387,9 +530,11 @@ function syncWorkspaceChrome() {
   const isImage = current.kind === 'image';
   const isText = current.kind === 'text';
   const isDoc = current.kind === 'document';
+  const isOcr = current.kind === 'ocr';
   const pdfReady = isPdf && pdfSession.isLoaded && !isOpeningPdf;
   const imageReady = isImage && imageSession.isLoaded;
   const docReady = Boolean(isDoc && docSession?.state && !docSession?.closed);
+  const ocrReady = Boolean(isOcr && ocrSession && !ocrSession.closed);
   const isOrganizer = pdfReady && pdfSession.viewMode === 'organizer';
   const isEditing = pdfReady && !isOrganizer && pdfSession.editMode;
   const isAnnotating = pdfReady && !isOrganizer && pdfSession.annotateMode;
@@ -409,21 +554,23 @@ function syncWorkspaceChrome() {
     ? 'TEXT EDITOR'
     : isDoc
       ? 'DOCUMENT EDITOR'
-      : isImage
-        ? 'IMAGE EDITOR'
-        : isOrganizer
-          ? 'PAGE ORGANIZER'
-          : isEditing
-            ? 'CONTENT EDITOR'
-            : isAnnotating
-              ? 'ANNOTATIONS'
-              : isGeometry
-                ? 'CROP & RESIZE'
-                : isCustomizing
-                  ? 'CUSTOMIZE'
-                  : isSigning
-                    ? 'SIGN & FILL'
-                    : 'PDF VIEWER';
+      : isOcr
+        ? 'OCR RECOGNITION'
+        : isImage
+          ? 'IMAGE EDITOR'
+          : isOrganizer
+            ? 'PAGE ORGANIZER'
+            : isEditing
+              ? 'CONTENT EDITOR'
+              : isAnnotating
+                ? 'ANNOTATIONS'
+                : isGeometry
+                  ? 'CROP & RESIZE'
+                  : isCustomizing
+                    ? 'CUSTOMIZE'
+                    : isSigning
+                      ? 'SIGN & FILL'
+                      : 'PDF VIEWER';
 
   $('#rotate').disabled = !imageReady;
   $('#pdf-rotate-preview').disabled = !pdfReady || isOrganizer;
@@ -434,13 +581,17 @@ function syncWorkspaceChrome() {
   $('#pdf-crop-toggle').disabled = !pdfReady;
   $('#pdf-customize-toggle').disabled = !pdfReady;
   $('#pdf-sign-toggle').disabled = !pdfReady;
+  $('#pdf-ocr-toggle').disabled = !pdfReady;
   $('#pdf-mode-edit').setAttribute('aria-pressed', String(isEditing));
   $('#pdf-mode-annotate').setAttribute('aria-pressed', String(isAnnotating));
   $('#pdf-mode-crop').setAttribute('aria-pressed', String(isGeometry));
   $('#pdf-mode-customize').setAttribute('aria-pressed', String(isCustomizing));
   $('#pdf-mode-sign').setAttribute('aria-pressed', String(isSigning));
   $('#export').disabled =
-    (isPdf && !pdfReady) || (isImage && !imageReady) || (isDoc && !docReady);
+    (isPdf && !pdfReady) ||
+    (isImage && !imageReady) ||
+    (isDoc && !docReady) ||
+    (isOcr && !ocrReady);
 
   $('#image-toolbar').hidden = !imageReady;
   $('#image-sidebar').hidden = !imageReady;
@@ -450,7 +601,11 @@ function syncWorkspaceChrome() {
   $('#document-canvas-wrap').hidden = !docReady;
   $('#document-sidebar').hidden = !docReady;
   $('#inspector-document').hidden = !docReady;
-  $('#editor-scroll').hidden = docReady;
+
+  $('#ocr-toolbar').hidden = !ocrReady;
+  $('#ocr-workspace').hidden = !ocrReady;
+  $('#ocr-sidebar').hidden = !ocrReady;
+  $('#editor-scroll').hidden = docReady || ocrReady;
 
   $('#pdf-nav').hidden = !pdfReady || isOrganizer;
   $('#pdf-edit-toolbar').hidden = !isEditing;
@@ -756,6 +911,7 @@ function drawTextOrImage() {
 async function openPdfFile(file, token) {
   isOpeningPdf = true;
   closeDocumentMode();
+  closeOcrMode();
   imageController.unmountStage();
   imageSession.close();
   await pdfSession.close();
@@ -924,6 +1080,7 @@ async function runOpenFile(file, token) {
       revokeObjectUrl();
       imageController.unmountStage();
       imageSession.close();
+      closeOcrMode();
       if (hadActiveDoc) {
         closeDocumentMode();
         docSession = incomingSession;
@@ -938,6 +1095,7 @@ async function runOpenFile(file, token) {
       await pdfSession.close();
       revokeObjectUrl();
       closeDocumentMode();
+      closeOcrMode();
       imageController.unmountStage();
       current = { kind: 'image', file, name: file.name, text: '' };
       syncWorkspaceChrome();
@@ -956,6 +1114,7 @@ async function runOpenFile(file, token) {
     }
     await pdfSession.close();
     closeDocumentMode();
+    closeOcrMode();
     imageController.unmountStage();
     imageSession.close();
     revokeObjectUrl();
@@ -995,6 +1154,11 @@ async function exportFile() {
 
   if (current.kind === 'document' && docSession?.state && docUI) {
     docUI.prepareExport();
+    return;
+  }
+
+  if (current.kind === 'ocr' && ocrSession && ocrUI) {
+    await ocrUI.prepareExport();
     return;
   }
 
@@ -1065,6 +1229,7 @@ $('#sample').addEventListener('click', async () => {
   const token = ++generation;
   await pdfSession.close();
   closeDocumentMode();
+  closeOcrMode();
   imageController.unmountStage();
   imageSession.close();
   if (token !== generation) {
@@ -1101,6 +1266,7 @@ $('#doc-new').addEventListener('click', async () => {
   imageController.unmountStage();
   imageSession.close();
   closeDocumentMode();
+  closeOcrMode();
   if (token !== generation) return;
   revokeObjectUrl();
   current = { kind: 'document', name: 'Untitled.html', text: '' };
@@ -1111,6 +1277,17 @@ $('#doc-new').addEventListener('click', async () => {
   ui.mount(session);
   syncWorkspaceChrome();
   setStatus('New document ready');
+});
+
+$('#ocr-open-tool').addEventListener('click', () => {
+  openOcrMode({
+    fromCurrentImage: current.kind === 'image',
+    fromCurrentPdf: current.kind === 'pdf',
+  });
+});
+
+$('#img-ocr-btn')?.addEventListener('click', () => {
+  openOcrMode({ fromCurrentImage: true });
 });
 
 $('#select-tool').addEventListener('click', () => {
@@ -1473,6 +1650,9 @@ async function toggleSignMode() {
 
 $('#pdf-sign-toggle').addEventListener('click', toggleSignMode);
 $('#pdf-mode-sign').addEventListener('click', toggleSignMode);
+$('#pdf-ocr-toggle').addEventListener('click', () => {
+  openOcrMode({ fromCurrentPdf: true });
+});
 
 $('#pdf-organize-toggle').addEventListener('click', async () => {
   if (pdfSession.viewMode === 'organizer') {
@@ -1617,6 +1797,7 @@ window.addEventListener('pagehide', () => {
   revokeObjectUrl();
   clearPdfCanvas();
   closeDocumentMode();
+  closeOcrMode();
   imageController.unmountStage();
   imageSession.close();
   pdfSession.close().catch(() => {});

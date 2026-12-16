@@ -1,6 +1,6 @@
 # REVIX
 
-Privacy-first file editor and local PDF workspace, previously named PAPERFORGE (v0.6.0 — Phase 01 through Phase 06 verified).
+Privacy-first file editor and local PDF workspace, previously named PAPERFORGE (v0.7.0 — Phase 01 through Phase 07 verified).
 
 ## Run locally
 
@@ -99,3 +99,21 @@ Infrastructure is migrated to REVIX: local folder `C:\CG_PROJECT\REVIX`, GitHub 
 - **Unicode PDF & Script Protection**: Lazy-loaded `@pdf-lib/fontkit` (**MIT**) + local `LiberationSans-Regular.ttf` / `LiberationSans-Bold.ttf` (**SIL OFL 1.1**) supporting English, Extended Latin, Cyrillic, Greek, and NFC combining characters; explicitly blocks lossy PDF export for unsupported/complex scripts (Devanagari/Hindi, Kannada, CJK, Arabic/RTL, Emoji) with `.html`/`.docx` recommendations instead of silent `?` replacement.
 - **Lifecycle, Accessibility & Integration**: `gcAssets` asset retention across undo/redo, stale export rejection, `#dialog-confirm` focus restoration, and responsive mobile table overflow.
 - **Release Baseline (`v0.6.0`)**: `99/99` unit tests, `63/63` Chromium, `63/63` Firefox, `63/63` WebKit (`288/288` total executions across `162` unique test cases; `0` failures; `npm audit`: `0` vulnerabilities). See `docs/PHASE-06-REPORT.md`.
+
+## Phase 07A — Core OCR Engine & Image Recognition (Complete — Owner-Verified Acceptance, v0.7.0)
+
+- **Local WASM OCR (`tesseract.js@7.0.0`, Apache-2.0)**: Lazy-loaded OCR engine under `src/ocr/` with locally bundled worker (`worker.min.js`), WASM cores (`tesseract-core*.wasm*`), and English model (`@tesseract.js-data/eng`, `~2.82 MiB` gzipped).
+- **21-Language Catalogue & Model Cache**: Selectable multilingual catalogue (`eng`, `hin`, `kan`, `tam`, `tel`, `mal`, `ben`, `mar`, `guj`, `pan`, `urd`, `ara`, `fra`, `deu`, `spa`, `por`, `rus`, `chi_sim`, `chi_tra`, `jpn`, `kor`) with versioned IndexedDB caching (`revix-ocr-models`), gzip integrity validation, download progress/cancellation, and quota tracking.
+
+## Phase 07B — PDF OCR, Native Text Extraction & Searchable PDF Generation (Complete — Owner-Verified Acceptance, v0.7.0)
+
+- **PDF Source & Strategy Modes**: Direct OCR access from the PDF workspace (`#pdf-ocr-toggle`) or OCR workspace (`Load PDF`), supporting current page, selected pages, all pages, and custom ranges (`<= 50` pages per job), with explicit choice between original and edited PDF state.
+- **Native Text Extraction & Classification**: Uses `pdfjs-dist` `getTextContent()` to extract Unicode text, positions, and line/paragraph breaks on searchable pages without running OCR or fabricating confidence scores; detects empty and page-number-only layers.
+- **Bounded PDF OCR & Coordinate Mapping**: Sequential page rendering at `150` / `200` / `300` DPI (bounded at `24M` pixels and `128 MiB` cumulative memory), affine matrix + inverse mapping across non-zero `CropBox`/`MediaBox`, `0°`/`90°`/`180°`/`270°` rotation, region offsets, and preprocessing transforms.
+- **Searchable PDF Generation**: Uses `pdf-lib` + `@pdf-lib/fontkit` + `LiberationSans-Regular.ttf` to preserve original vector content, dimensions, rotations, annotations, forms, and existing native text while adding genuine invisible PDF text (`3 Tr`) strictly on OCR-recognized pages, with Phase 06 complex-script loss-prevention blocking and digital signature invalidation warnings.
+
+## Phase 07C — OCR Integration, Optimization & Final Verification (Complete — Owner-Verified Acceptance, v0.7.0)
+
+- **Model Integrity & Offline Reuse**: Pinned `eng` SHA-256 verification, gzip decompression stream & size-limit validation (`120 MiB` max decompressed), `redirect: 'error'`, concurrent download deduplication, and explicit offline handling for uncached models.
+- **Deskew, Memory & Duplicate Prevention**: Bilinear `-15°..15°` deskew with inverse coordinate mapping, upscale-aware PDF render pixel caps, and duplicate-text prevention on native pages and repeated searchable PDF exports.
+- **Preprocessing, Review & Exports**: Non-destructive grayscale, brightness/contrast, global/adaptive thresholding, denoise, invert, 1×–3× upscale, rotation, region selection, bounding-box overlays, low-confidence navigation, editable text review with undo/redo, sequential batch queue, transfer to Document Editor, and prepared TXT/JSON/HTML/DOCX/ZIP exports.

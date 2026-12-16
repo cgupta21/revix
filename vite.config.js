@@ -8,6 +8,7 @@ const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const MIME_TYPES = {
   '.bcmap': 'application/octet-stream',
   '.css': 'text/css; charset=utf-8',
+  '.gz': 'application/gzip',
   '.html': 'text/html; charset=utf-8',
   '.icc': 'application/octet-stream',
   '.ico': 'image/x-icon',
@@ -51,6 +52,23 @@ function resolveStaticTarget(urlPathname) {
     const pdfjsRoot = resolve(rootDir, 'node_modules/pdfjs-dist');
     const target = resolve(pdfjsRoot, relative);
     if (target.startsWith(pdfjsRoot + sep)) {
+      return target;
+    }
+  }
+  if (cleanPath === '/ocr/worker.min.js') {
+    return resolve(rootDir, 'node_modules/tesseract.js/dist/worker.min.js');
+  }
+  if (cleanPath === '/ocr/lang/eng.traineddata.gz') {
+    return resolve(
+      rootDir,
+      'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+    );
+  }
+  if (cleanPath.startsWith('/ocr/core/')) {
+    const relative = cleanPath.slice('/ocr/core/'.length);
+    const coreRoot = resolve(rootDir, 'node_modules/tesseract.js-core');
+    const target = resolve(coreRoot, relative);
+    if (target.startsWith(coreRoot + sep)) {
       return target;
     }
   }
@@ -125,6 +143,46 @@ function revixStaticAssets() {
         await cp(
           resolve(rootDir, 'node_modules/@jsquash/webp/codec/enc', wasmFile),
           resolve(webpDest, wasmFile),
+        );
+      }
+      const ocrDest = resolve(outDir, 'ocr');
+      const ocrCoreDest = resolve(ocrDest, 'core');
+      const ocrLangDest = resolve(ocrDest, 'lang');
+      await mkdir(ocrCoreDest, { recursive: true });
+      await mkdir(ocrLangDest, { recursive: true });
+      await cp(
+        resolve(rootDir, 'node_modules/tesseract.js/dist/worker.min.js'),
+        resolve(ocrDest, 'worker.min.js'),
+      );
+      await cp(
+        resolve(rootDir, 'node_modules/tesseract.js/dist/worker.min.js.LICENSE.txt'),
+        resolve(ocrDest, 'worker.min.js.LICENSE.txt'),
+      );
+      await cp(
+        resolve(
+          rootDir,
+          'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+        ),
+        resolve(ocrLangDest, 'eng.traineddata.gz'),
+      );
+      for (const coreFile of [
+        'LICENSE',
+        'tesseract-core-lstm.js',
+        'tesseract-core-lstm.wasm',
+        'tesseract-core-lstm.wasm.js',
+        'tesseract-core-simd-lstm.js',
+        'tesseract-core-simd-lstm.wasm',
+        'tesseract-core-simd-lstm.wasm.js',
+        'tesseract-core.js',
+        'tesseract-core.wasm',
+        'tesseract-core.wasm.js',
+        'tesseract-core-simd.js',
+        'tesseract-core-simd.wasm',
+        'tesseract-core-simd.wasm.js',
+      ]) {
+        await cp(
+          resolve(rootDir, 'node_modules/tesseract.js-core', coreFile),
+          resolve(ocrCoreDest, coreFile),
         );
       }
     },

@@ -11,7 +11,7 @@ import { resolveDocumentExportFilename } from './session.js';
 
 let cachedFontBytes = null;
 
-async function loadLocalUnicodeFonts() {
+export async function loadLocalUnicodeFonts() {
   if (cachedFontBytes) return cachedFontBytes;
   if (typeof window !== 'undefined' && typeof fetch === 'function') {
     const [regRes, boldRes] = await Promise.all([

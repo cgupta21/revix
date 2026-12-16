@@ -265,6 +265,54 @@ export class PdfWorkspaceSession {
     };
   }
 
+  getOriginalPrimaryBytes() {
+    if (!this.isLoaded) return null;
+    const primaryId = this.#processor.primarySourceId;
+    if (!primaryId) return null;
+    const raw = this.#processor.getSourceBytes(primaryId);
+    return raw ? new Uint8Array(raw) : null;
+  }
+
+  getOcrSourceSummary() {
+    if (!this.isLoaded) {
+      return { loaded: false, hasEdits: false, editReasons: [], canUseOriginal: false };
+    }
+    const editReasons = [];
+    if (this.hasUnsavedChanges) editReasons.push('unsaved document edits');
+    if (this.#contentStore.getTotalObjectCount() > 0) editReasons.push('content objects');
+    if (this.#annotationStore.getAllAnnotations().length > 0)
+      editReasons.push('annotations');
+    if (this.#customizationStore.getSnapshot().length > 0)
+      editReasons.push('watermarks/headers/footers');
+    if ((this.#signatureStore.getSnapshot()?.placements || []).length > 0) {
+      editReasons.push('signatures');
+    }
+    if (this.#formStore.getSnapshot()?.fields?.length > 0) editReasons.push('form edits');
+    const pages = this.#processor.getPages();
+    const hasRotatedOrCropped = pages.some(
+      (p) => (p.rotationDelta || 0) !== 0 || Boolean(p.cropBox),
+    );
+    if (hasRotatedOrCropped) editReasons.push('page rotation or cropping');
+    const primaryId = this.#processor.primarySourceId;
+    const hasMultiSourceOrReordered = pages.some(
+      (p, idx) => p.sourceId !== primaryId || p.sourcePageIndex !== idx,
+    );
+    if (hasMultiSourceOrReordered)
+      editReasons.push('reordered, inserted, or deleted pages');
+
+    return {
+      loaded: true,
+      fileName: this.#fileName,
+      pageCount: pages.length,
+      currentPage: this.#currentPage,
+      selectedPageNumbers: this.getSelectedPages().map((p) => p.pageNumber),
+      hasEdits: editReasons.length > 0,
+      editReasons,
+      hasMultiSourceOrReordered,
+      canUseOriginal: Boolean(primaryId && !hasMultiSourceOrReordered),
+    };
+  }
+
   #captureSessionSnapshot() {
     const procSnapshot = this.#processor.getStateSnapshot();
     return {

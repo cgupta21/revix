@@ -36,9 +36,18 @@ async function uploadPdfAndOpenGeometry(page, name, buffer) {
     mimeType: 'application/pdf',
     buffer,
   });
+  await expect(page.locator('#editor-viewer-body')).toHaveAttribute(
+    'data-pdf-ready',
+    'true',
+  );
   await expect(page.locator('#pdf-canvas[data-rendered="true"]')).toBeVisible();
-  await expect(page.locator('#pdf-mode-crop')).toBeEnabled();
-  await page.locator('#pdf-mode-crop').click();
+  const cropBtn = page.locator('#pdf-mode-crop');
+  await expect(cropBtn).toBeVisible();
+  await expect(cropBtn).toBeEnabled();
+  await cropBtn.evaluate((el) =>
+    el.scrollIntoView({ behavior: 'instant', block: 'center' }),
+  );
+  await cropBtn.click();
   await expect(page.locator('#pdf-geometry-toolbar')).toBeVisible();
   await expect(page.locator('#pdf-geometry-sidebar')).toBeVisible();
   await expect(page.locator('#pdf-crop-layer .crop-rect')).toBeVisible();

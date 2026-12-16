@@ -153,6 +153,7 @@
             </div>
             <div class="workspace-actions">
               <button class="secondary compact" id="doc-new">New doc</button>
+              <button class="secondary compact" id="ocr-open-tool">OCR</button>
               <button class="secondary compact" id="sample">Sample</button>
               <button class="secondary compact" id="browse">Open</button>
               <button class="primary compact" id="export">Export</button>
@@ -202,8 +203,8 @@
                 <span data-icon="edit"> </span>
                 Sign &amp; fill
               </button>
-              <div class="sidebar-label">PDF · PLANNED</div>
-              <button class="side-tool" disabled="">
+              <div class="sidebar-label">PDF · OCR</div>
+              <button class="side-tool" disabled="" id="pdf-ocr-toggle">
                 <span data-icon="scan"> </span>
                 OCR
               </button>
@@ -869,6 +870,9 @@
                   <button class="subtle compact-btn" id="img-reset" type="button">
                     Reset
                   </button>
+                  <button class="subtle compact-btn" id="img-ocr-btn" type="button">
+                    OCR
+                  </button>
                 </div>
               </div>
               <div
@@ -1264,6 +1268,151 @@
                   </button>
                 </div>
               </div>
+              <div
+                class="ocr-toolbar"
+                hidden=""
+                id="ocr-toolbar"
+                role="toolbar"
+                aria-label="OCR controls"
+              >
+                <div class="doc-toolbar-group">
+                  <button class="secondary compact-btn" id="ocr-open-image" type="button">
+                    Load image
+                  </button>
+                  <input
+                    accept="image/png,image/jpeg,image/webp"
+                    hidden=""
+                    id="ocr-image-input"
+                    type="file"
+                  />
+                  <button class="secondary compact-btn" id="ocr-open-pdf" type="button">
+                    Load PDF
+                  </button>
+                  <input
+                    accept="application/pdf,.pdf"
+                    hidden=""
+                    id="ocr-pdf-input"
+                    type="file"
+                  />
+                  <select
+                    aria-label="OCR image source"
+                    class="doc-select"
+                    id="ocr-source-mode"
+                  >
+                    <option value="current">Current image</option>
+                    <option value="original">Original image</option>
+                  </select>
+                  <select
+                    aria-label="Page segmentation mode"
+                    class="doc-select"
+                    id="ocr-psm"
+                  >
+                    <option value="auto">Auto layout (PSM 3)</option>
+                    <option value="single_block">Single block (PSM 6)</option>
+                    <option value="single_line">Single line (PSM 7)</option>
+                    <option value="single_word">Single word (PSM 8)</option>
+                    <option value="sparse_text">Sparse text (PSM 11)</option>
+                  </select>
+                </div>
+                <div class="doc-toolbar-group">
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="ocr-region-toggle"
+                    type="button"
+                  >
+                    Select region
+                  </button>
+                  <button class="subtle compact-btn" id="ocr-region-clear" type="button">
+                    Full image
+                  </button>
+                  <span class="doc-zoom-label" id="ocr-region-info">Full image</span>
+                  <button
+                    aria-pressed="true"
+                    class="subtle compact-btn"
+                    id="ocr-bbox-toggle"
+                    type="button"
+                  >
+                    Boxes
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    class="subtle compact-btn"
+                    id="ocr-compare-preprocessed"
+                    type="button"
+                  >
+                    Preprocessed
+                  </button>
+                </div>
+                <div class="doc-toolbar-group">
+                  <button class="primary compact-btn" id="ocr-run-btn" type="button">
+                    Recognize
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="ocr-cancel-btn"
+                    type="button"
+                  >
+                    Cancel
+                  </button>
+                  <progress id="ocr-progress-bar" max="100" value="0"></progress>
+                  <span aria-live="polite" class="muted" id="ocr-progress-label"
+                    >Ready</span
+                  >
+                </div>
+                <div class="doc-toolbar-group">
+                  <button class="subtle compact-btn" id="ocr-zoom-out" type="button">
+                    −
+                  </button>
+                  <span class="doc-zoom-label" id="ocr-zoom-label">100%</span>
+                  <button class="subtle compact-btn" id="ocr-zoom-in" type="button">
+                    +
+                  </button>
+                  <button class="subtle compact-btn" id="ocr-zoom-fit" type="button">
+                    Fit
+                  </button>
+                </div>
+                <div class="doc-toolbar-group" hidden="" id="ocr-pdf-controls">
+                  <button class="subtle compact-btn" id="ocr-pdf-prev-page" type="button">
+                    Prev
+                  </button>
+                  <span class="doc-zoom-label" id="ocr-pdf-page-label">Page 1 / 1</span>
+                  <button class="subtle compact-btn" id="ocr-pdf-next-page" type="button">
+                    Next
+                  </button>
+                  <select
+                    aria-label="PDF extraction mode"
+                    class="doc-select"
+                    id="ocr-pdf-mode"
+                  >
+                    <option value="auto">Auto (Native / OCR)</option>
+                    <option value="native">Native text only</option>
+                    <option value="ocr">Force OCR</option>
+                  </select>
+                  <select aria-label="PDF OCR DPI" class="doc-select" id="ocr-pdf-dpi">
+                    <option value="150">150 DPI</option>
+                    <option selected="" value="200">200 DPI</option>
+                    <option value="300">300 DPI</option>
+                  </select>
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="ocr-pdf-cancel-page"
+                    type="button"
+                  >
+                    Skip page
+                  </button>
+                  <button
+                    class="subtle compact-btn"
+                    disabled=""
+                    id="ocr-pdf-retry-failed"
+                    type="button"
+                  >
+                    Retry failed
+                  </button>
+                </div>
+              </div>
               <div class="editor-body" id="editor-viewer-body">
                 <aside
                   aria-label="Page thumbnails"
@@ -1283,6 +1432,101 @@
                     hidden=""
                     id="doc-paginated-preview"
                   ></div>
+                </div>
+                <div class="ocr-workspace" hidden="" id="ocr-workspace">
+                  <div class="ocr-stage-pane">
+                    <div class="ocr-stage-wrap" hidden="" id="ocr-stage-wrap">
+                      <canvas class="ocr-preview-canvas" id="ocr-preview-canvas"></canvas>
+                      <svg class="ocr-overlay-svg" id="ocr-overlay-svg"></svg>
+                    </div>
+                  </div>
+                  <div class="ocr-result-pane">
+                    <div class="ocr-result-head">
+                      <span class="sidebar-label">RECOGNIZED TEXT</span>
+                      <span class="muted" id="ocr-pdf-method-badge" hidden=""></span>
+                      <span class="muted" id="ocr-confidence-summary"
+                        >No recognition run yet</span
+                      >
+                    </div>
+                    <p class="muted ocr-geometry-note" hidden="" id="ocr-geometry-note">
+                      Text edited: word bounding boxes reflect the original OCR pass.
+                    </p>
+                    <textarea
+                      aria-label="Recognized OCR text"
+                      class="ocr-text-editor"
+                      id="ocr-text-editor"
+                      placeholder="Recognized text will appear here..."
+                    ></textarea>
+                    <div class="doc-find-actions">
+                      <button class="subtle compact-btn" id="ocr-text-undo" type="button">
+                        Undo
+                      </button>
+                      <button class="subtle compact-btn" id="ocr-text-redo" type="button">
+                        Redo
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        id="ocr-text-reset"
+                        type="button"
+                      >
+                        Reset
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        id="ocr-copy-page"
+                        type="button"
+                        hidden=""
+                      >
+                        Copy page
+                      </button>
+                      <button class="subtle compact-btn" id="ocr-copy-all" type="button">
+                        Copy all
+                      </button>
+                      <button
+                        class="subtle compact-btn"
+                        id="ocr-lowconf-next"
+                        type="button"
+                      >
+                        Next low-conf
+                      </button>
+                      <span class="muted" id="ocr-lowconf-info"></span>
+                      <button
+                        class="primary compact-btn"
+                        id="ocr-send-to-doc"
+                        type="button"
+                      >
+                        Open in Doc Editor
+                      </button>
+                    </div>
+                    <div class="doc-find-actions">
+                      <input
+                        aria-label="Find in OCR text"
+                        class="doc-input"
+                        id="ocr-find-input"
+                        placeholder="Find..."
+                        type="text"
+                      />
+                      <input
+                        aria-label="Replace in OCR text"
+                        class="doc-input"
+                        id="ocr-replace-input"
+                        placeholder="Replace..."
+                        type="text"
+                      />
+                      <button
+                        class="subtle compact-btn"
+                        id="ocr-replace-all"
+                        type="button"
+                      >
+                        Replace all
+                      </button>
+                      <span class="muted"
+                        >Words: <strong id="ocr-stat-words">0</strong> · Chars:
+                        <strong id="ocr-stat-chars">0</strong> · Lines:
+                        <strong id="ocr-stat-lines">0</strong></span
+                      >
+                    </div>
+                  </div>
                 </div>
                 <aside
                   aria-label="Object properties and layers"
@@ -3495,6 +3739,246 @@
                     <button
                       class="subtle compact-btn"
                       id="doc-export-cancel"
+                      type="button"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </aside>
+              <aside
+                aria-label="OCR settings and queue"
+                class="ocr-sidebar"
+                hidden=""
+                id="ocr-sidebar"
+              >
+                <div class="doc-panel-section">
+                  <div class="sidebar-label">LANGUAGES &amp; MODELS</div>
+                  <div class="muted" id="ocr-active-langs">English</div>
+                  <input
+                    aria-label="Search languages"
+                    class="doc-input"
+                    id="ocr-lang-search"
+                    placeholder="Search language or script..."
+                    type="text"
+                  />
+                  <div class="ocr-lang-list" id="ocr-lang-list"></div>
+                  <div class="doc-find-options">
+                    <span class="muted" id="ocr-storage-info">Cached: 0</span>
+                    <button class="subtle compact-btn" id="ocr-cache-clear" type="button">
+                      Clear cache
+                    </button>
+                  </div>
+                  <p class="muted doc-export-note">
+                    English runs locally. Other models download on demand from jsDelivr
+                    (@tesseract.js-data) and never transmit your images or text.
+                  </p>
+                </div>
+                <div class="doc-panel-section">
+                  <div class="sidebar-label">PREPROCESSING</div>
+                  <div class="doc-find-options">
+                    <label><input id="ocr-pre-gray" type="checkbox" /> Grayscale</label>
+                    <label><input id="ocr-pre-denoise" type="checkbox" /> Denoise</label>
+                    <label><input id="ocr-pre-invert" type="checkbox" /> Invert</label>
+                  </div>
+                  <div class="doc-grid-2">
+                    <label
+                      ><span>Brightness</span
+                      ><input
+                        id="ocr-pre-bright"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                        class="doc-input"
+                    /></label>
+                    <label
+                      ><span>Contrast</span
+                      ><input
+                        id="ocr-pre-contrast"
+                        max="100"
+                        min="-100"
+                        type="number"
+                        value="0"
+                        class="doc-input"
+                    /></label>
+                    <label
+                      ><span>Threshold</span>
+                      <select class="doc-select" id="ocr-pre-thresh">
+                        <option value="none">None</option>
+                        <option value="global">Global</option>
+                        <option value="adaptive">Adaptive</option>
+                      </select>
+                    </label>
+                    <label
+                      ><span>Upscale</span>
+                      <select class="doc-select" id="ocr-pre-upscale">
+                        <option value="1">1×</option>
+                        <option value="2">2×</option>
+                        <option value="3">3×</option>
+                      </select>
+                    </label>
+                    <label
+                      ><span>Rotate</span>
+                      <select class="doc-select" id="ocr-pre-rotate">
+                        <option value="0">0°</option>
+                        <option value="90">90°</option>
+                        <option value="180">180°</option>
+                        <option value="270">270°</option>
+                      </select>
+                    </label>
+                    <label
+                      ><span>Deskew (°)</span>
+                      <input
+                        class="doc-input"
+                        id="ocr-pre-deskew"
+                        max="15"
+                        min="-15"
+                        step="0.5"
+                        type="number"
+                        value="0"
+                      />
+                    </label>
+                  </div>
+                  <button class="subtle compact-btn" id="ocr-pre-reset" type="button">
+                    Reset preprocessing
+                  </button>
+                </div>
+                <div class="doc-panel-section">
+                  <div class="sidebar-label">BATCH QUEUE</div>
+                  <div class="doc-find-actions">
+                    <button
+                      class="subtle compact-btn"
+                      id="ocr-batch-add-btn"
+                      type="button"
+                    >
+                      Add images
+                    </button>
+                    <input
+                      accept="image/png,image/jpeg,image/webp"
+                      hidden=""
+                      id="ocr-batch-input"
+                      multiple=""
+                      type="file"
+                    />
+                    <button class="primary compact-btn" id="ocr-batch-run" type="button">
+                      Run queue
+                    </button>
+                    <button
+                      class="subtle compact-btn"
+                      id="ocr-batch-cancel"
+                      type="button"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <div class="muted" id="ocr-batch-summary">0/0 done</div>
+                  <ul class="ocr-batch-list" id="ocr-batch-list"></ul>
+                  <div class="doc-find-actions">
+                    <button
+                      class="subtle compact-btn"
+                      id="ocr-batch-export-txt"
+                      type="button"
+                    >
+                      Batch TXT
+                    </button>
+                    <button
+                      class="subtle compact-btn"
+                      id="ocr-batch-export-zip"
+                      type="button"
+                    >
+                      Batch ZIP
+                    </button>
+                  </div>
+                </div>
+                <div class="doc-panel-section" hidden="" id="ocr-pdf-sidebar-section">
+                  <div class="sidebar-label">PDF OCR PAGES</div>
+                  <p class="muted" hidden="" id="ocr-pdf-compat-warning"></p>
+                  <div class="doc-grid-2">
+                    <select
+                      aria-label="PDF page scope"
+                      class="doc-select"
+                      id="ocr-pdf-scope"
+                    >
+                      <option value="current">Current page</option>
+                      <option value="selected">Selected pages</option>
+                      <option value="all">All pages</option>
+                      <option value="range">Custom range</option>
+                    </select>
+                    <input
+                      aria-label="Custom PDF page range"
+                      class="doc-input"
+                      hidden=""
+                      id="ocr-pdf-range"
+                      placeholder="e.g. 1-3, 5"
+                      type="text"
+                    />
+                  </div>
+                  <select
+                    aria-label="PDF source state"
+                    class="doc-select"
+                    hidden=""
+                    id="ocr-pdf-source-choice"
+                  >
+                    <option value="edited">Current edited PDF</option>
+                    <option value="original">Original PDF</option>
+                  </select>
+                  <div aria-live="polite" class="muted" id="ocr-pdf-queue-summary">
+                    No pages queued
+                  </div>
+                  <ul class="ocr-batch-list" id="ocr-pdf-queue-list"></ul>
+                </div>
+                <div class="doc-panel-section">
+                  <div class="sidebar-label">EXPORT OCR</div>
+                  <input
+                    aria-label="OCR export filename"
+                    class="doc-input"
+                    id="ocr-export-filename"
+                    type="text"
+                  />
+                  <div class="doc-grid-2">
+                    <select
+                      aria-label="OCR export format"
+                      class="doc-select"
+                      id="ocr-export-format"
+                    >
+                      <option value="txt">Plain Text (.txt)</option>
+                      <option value="json">Structured JSON (.json)</option>
+                      <option value="html">Standalone HTML (.html)</option>
+                      <option value="docx">Word Document (.docx)</option>
+                      <option value="pdf">Searchable PDF (.pdf)</option>
+                      <option value="zip">Page Texts (.zip)</option>
+                    </select>
+                    <select
+                      aria-label="OCR export text source"
+                      class="doc-select"
+                      id="ocr-export-source"
+                    >
+                      <option value="corrected">Corrected text</option>
+                      <option value="original">Original OCR</option>
+                    </select>
+                  </div>
+                  <label class="muted" hidden="" id="ocr-export-subset-wrap"
+                    ><input id="ocr-export-subset" type="checkbox" /> Export supported
+                    Latin subset if complex scripts are blocked</label
+                  >
+                  <button
+                    class="primary compact-btn"
+                    id="ocr-export-prepare"
+                    type="button"
+                  >
+                    Prepare export
+                  </button>
+                  <div class="img-export-ready" hidden="" id="ocr-export-ready-panel">
+                    <span class="img-export-ready-status" id="ocr-export-meta"></span>
+                    <a
+                      class="primary compact-btn doc-download-link"
+                      id="ocr-export-download-link"
+                      >Download OCR</a
+                    >
+                    <button
+                      class="subtle compact-btn"
+                      id="ocr-export-cancel"
                       type="button"
                     >
                       Close
