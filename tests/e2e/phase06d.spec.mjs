@@ -93,3 +93,71 @@ test('Phase 06D: independent DOCX import, Unicode PDF block on complex script, a
   await expect(page.locator('#doc-export-ready-panel')).toBeHidden();
   expect(externalRequests).toEqual([]);
 });
+
+test('Phase 06D: Sample, TXT, Markdown (checklist + table), HTML rendering, mode switching, and export content', async ({
+  page,
+}) => {
+  const pageErrors = [];
+  page.on('pageerror', (err) => pageErrors.push(err.message));
+
+  await page.goto('/');
+
+  // 1. Built-in Sample report.txt renders actual text
+  await expect(page.locator('.text-page')).toHaveValue(/REVIX \/ SAMPLE REPORT/);
+  await page.locator('#sample').click();
+  await expect(page.locator('.text-page')).toHaveValue(/REVIX \/ SAMPLE REPORT/);
+
+  // 2. Markdown with checklist + table (previously threw ReferenceError: blocks is not defined)
+  const mdContent =
+    '# Release Check\n\n- [ ] Verify outline\n\n| Item | Status |\n| --- | --- |\n| Editor | OK |';
+  await page.locator('#file-input').setInputFiles({
+    name: 'checklist-table.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(mdContent, 'utf8'),
+  });
+  await expect(page.locator('#editor-viewer-body')).toHaveAttribute(
+    'data-document-ready',
+    'true',
+  );
+  const editor = page.locator('.revix-doc-prosemirror');
+  await expect(editor).toContainText('Release Check');
+  await expect(editor).toContainText('Verify outline');
+  await expect(editor).toContainText('Editor');
+  await expect(page.locator('#editor-status')).not.toContainText(
+    /blocks is not defined/i,
+  );
+
+  // Export HTML and verify actual exported bytes
+  await page.locator('#doc-export-format').selectOption('html');
+  await page.locator('#doc-export-prepare').click();
+  await expect(page.locator('#doc-export-ready-panel')).toBeVisible();
+  const [htmlDl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#doc-export-download-link').click(),
+  ]);
+  const htmlChunks = [];
+  for await (const ch of await htmlDl.createReadStream()) htmlChunks.push(ch);
+  expect(Buffer.concat(htmlChunks).toString('utf8')).toContain('Verify outline');
+
+  // 3. TXT file opens and renders content
+  await page.locator('#file-input').setInputFiles({
+    name: 'plain-note.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Plain TXT content verified', 'utf8'),
+  });
+  await expect(editor).toContainText('Plain TXT content verified');
+
+  // 4. HTML file opens and renders content
+  await page.locator('#file-input').setInputFiles({
+    name: 'rich-note.html',
+    mimeType: 'text/html',
+    buffer: Buffer.from('<h1>HTML Heading</h1><p>HTML body text</p>', 'utf8'),
+  });
+  await expect(editor).toContainText('HTML Heading');
+  await expect(editor).toContainText('HTML body text');
+
+  // 5. Switch to Sample report.txt cleanly
+  await page.locator('#sample').click();
+  await expect(page.locator('.text-page')).toHaveValue(/REVIX \/ SAMPLE REPORT/);
+  expect(pageErrors).toEqual([]);
+});

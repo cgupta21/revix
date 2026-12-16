@@ -367,3 +367,18 @@ test('Single-match replace, consecutive replacements, formatting preservation, a
   assert.equal(docToPlainText(session.state.doc), 'Gamma beta alpha');
   assert.equal(session.hasUnsavedChanges, true);
 });
+
+test('extractDocumentOutline handles headings alongside task_list, table, and doc_image without ReferenceError', () => {
+  const doc = parseMarkdownToDoc(
+    '# Outline Title\n\n- [ ] Checklist item\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n## Section Two',
+    documentSchema,
+  );
+  const outline = extractDocumentOutline(doc);
+  assert.deepEqual(
+    outline.map((h) => ({ level: h.level, text: h.text })),
+    [
+      { level: 1, text: 'Outline Title' },
+      { level: 2, text: 'Section Two' },
+    ],
+  );
+});

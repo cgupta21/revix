@@ -96,8 +96,10 @@ export class OfflineWorkspaceUI {
   }
 
   async openDialog() {
+    if (this.dialogEl && !this.dialogEl.open) {
+      this.dialogEl.showModal?.();
+    }
     await this.refresh();
-    this.dialogEl?.showModal?.();
   }
 
   async _ensureManifest() {

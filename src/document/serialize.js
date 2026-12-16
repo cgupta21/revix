@@ -249,30 +249,6 @@ export function extractDocumentOutline(doc) {
         text: node.textContent.trim() || `Heading ${node.attrs.level}`,
         pos,
       });
-    } else if (node.type.name === 'task_list') {
-      node.forEach((ti) => {
-        const mark = ti.attrs.checked ? '[x]' : '[ ]';
-        ti.forEach((child, _off, idx) => {
-          if (idx === 0) {
-            blocks.push(`${pad}${mark} ${child.textContent}`);
-          } else {
-            serializeBlock(child, indentLevel + 1);
-          }
-        });
-      });
-    } else if (node.type.name === 'table') {
-      node.forEach((row) => {
-        const cells = [];
-        row.forEach((cell) => {
-          cells.push(cell.textContent.replace(/\s+/g, ' ').trim());
-        });
-        blocks.push(pad + cells.join('\t'));
-      });
-    } else if (node.type.name === 'doc_image') {
-      const cap = node.attrs.caption || node.attrs.alt;
-      if (cap) {
-        blocks.push(`${pad}[Image: ${cap}]`);
-      }
     }
   });
   return outline;

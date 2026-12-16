@@ -806,7 +806,7 @@ export class OcrWorkspaceUI {
 
     if (this.showPreprocessed) {
       try {
-        const cropped = cropRgbaRegion(dispData, dispW, dispH, this.session.region);
+        const cropped = cropRgbaRegion(displayData, dispW, dispH, this.session.region);
         const pre = preprocessRgbaImage(
           cropped.data,
           cropped.width,

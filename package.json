@@ -1,6 +1,6 @@
 {
   "name": "revix-ui",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "type": "module",
   "description": "REVIX privacy-first local file and PDF workspace",
@@ -12,7 +12,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check:static": "node scripts/check-undeclared.mjs"
   },
   "engines": {
     "node": ">=20"

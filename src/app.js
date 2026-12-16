@@ -1229,6 +1229,13 @@ async function runOpenFile(file, token) {
       if (kind === 'image') {
         imageSession?.close();
         syncWorkspaceChrome();
+      } else if (kind === 'document') {
+        closeDocumentMode();
+        syncWorkspaceChrome();
+        const notice = document.createElement('p');
+        notice.className = 'muted';
+        notice.textContent = `Unable to render document: ${error?.message || 'Unexpected error'}`;
+        content.replaceChildren(notice);
       }
       setStatus(error?.message || 'Unable to read this file');
     }
