@@ -308,7 +308,9 @@ export class PdfWorkspaceSession {
       fileName: this.#fileName,
       pageCount: pages.length,
       currentPage: this.#currentPage,
-      selectedPageNumbers: this.getSelectedPages().map((p) => p.pageNumber),
+      selectedPageNumbers: this.getPages()
+        .filter((p) => this.#selectedIds.has(p.id))
+        .map((p) => p.pageNumber),
       hasEdits: editReasons.length > 0,
       editReasons,
       hasMultiSourceOrReordered,
