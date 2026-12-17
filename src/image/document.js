@@ -33,7 +33,7 @@ import {
   validateImageDimensions,
   validateImageInput,
 } from './limits.js';
-import { cloneImageObject, createImageObject, duplicateImageObject } from './objects.js';
+import { createImageObject, duplicateImageObject } from './objects.js';
 import {
   createOffscreenSurface,
   releaseSurface,

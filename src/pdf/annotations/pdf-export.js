@@ -1,13 +1,4 @@
-import {
-  LineCapStyle,
-  LineJoinStyle,
-  PDFArray,
-  PDFName,
-  PDFNumber,
-  PDFString,
-  StandardFonts,
-  rgb,
-} from 'pdf-lib';
+import { LineCapStyle, PDFName, PDFNumber, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import { hexToRgb01, wrapTextLines } from '../editor/limits.js';
 
 function getOrCreateAnnotsArray(pdfPage, outDoc) {

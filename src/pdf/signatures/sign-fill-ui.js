@@ -1,7 +1,6 @@
 import { decodeAndNormalizeImage } from '../editor/editor-ui.js';
 import { pdfRectToScreen, screenPointToPdf } from '../editor/coordinates.js';
 import { FONT_FAMILIES, SIGNATURE_LIMITS } from './limits.js';
-import { trimTransparentImageBounds } from './store.js';
 
 export function createSignFillController({
   $,

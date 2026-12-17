@@ -1,4 +1,4 @@
-import { PDFArray, PDFDict, PDFName, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDict, PDFName, StandardFonts, rgb } from 'pdf-lib';
 import { hexToRgb01 } from './limits.js';
 import { FormError } from './store.js';
 
