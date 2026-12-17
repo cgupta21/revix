@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 async function createSamplePngBuffer(page, label = 'OFFLINE REVIX OCR') {
   const dataUrl = await page.evaluate((txt) => {
@@ -202,6 +203,13 @@ test('Phase 07C: Reopening OCR after transferring to document editor creates a f
 }) => {
   await page.goto('/');
   await page.locator('#ocr-open-tool').click();
+  await page
+    .locator('#dialog-confirm')
+    .waitFor({ state: 'visible', timeout: 2000 })
+    .catch(() => {});
+  if (await page.locator('#dialog-confirm').isVisible()) {
+    await page.locator('#confirm-ok').click();
+  }
   await expect(page.locator('#ocr-workspace')).toBeVisible();
 
   const img1 = await createSamplePngBuffer(page, 'FIRST OCR PASS');
@@ -223,6 +231,13 @@ test('Phase 07C: Reopening OCR after transferring to document editor creates a f
 
   // Reopen OCR workspace after closing it via document transfer
   await page.locator('#ocr-open-tool').click();
+  await page
+    .locator('#dialog-confirm')
+    .waitFor({ state: 'visible', timeout: 2000 })
+    .catch(() => {});
+  if (await page.locator('#dialog-confirm').isVisible()) {
+    await page.locator('#confirm-ok').click();
+  }
   await expect(page.locator('#ocr-workspace')).toBeVisible();
 
   const img2 = await createSamplePngBuffer(page, 'SECOND OCR PASS');
@@ -235,4 +250,77 @@ test('Phase 07C: Reopening OCR after transferring to document editor creates a f
   await expect(page.locator('#ocr-text-editor')).toHaveValue(/SECOND/i, {
     timeout: 30_000,
   });
+});
+
+test('Phase 07C: PDF-to-OCR transfer supports current, selected, and all-page scopes without errors', async ({
+  page,
+}) => {
+  const pageErrors = [];
+  page.on('pageerror', (err) => pageErrors.push(err.message));
+
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  for (let i = 1; i <= 3; i += 1) {
+    const p = doc.addPage([500, 300]);
+    p.drawText(`PDF_TRANSFER_P${i}: searchable native text layer for OCR transfer.`, {
+      x: 30,
+      y: 150,
+      size: 14,
+      font,
+    });
+  }
+  const pdfBytes = Buffer.from(await doc.save());
+
+  await page.goto('/');
+  await page.locator('#file-input').setInputFiles({
+    name: 'transfer-scopes.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdfBytes,
+  });
+  await expect(page.locator('#editor-viewer-body')).toHaveAttribute(
+    'data-pdf-ready',
+    'true',
+  );
+
+  // Select pages 1 and 3 in Organizer, then transfer to OCR
+  await page.locator('#pdf-mode-organizer').click();
+  const cards = page.locator('#pdf-organizer .org-card');
+  await expect(cards).toHaveCount(3);
+  await cards.nth(0).locator('.org-checkbox').check();
+  await cards.nth(2).locator('.org-checkbox').check();
+
+  await page.locator('#ocr-open-tool').click();
+  await page
+    .locator('#dialog-confirm')
+    .waitFor({ state: 'visible', timeout: 2000 })
+    .catch(() => {});
+  if (await page.locator('#dialog-confirm').isVisible()) {
+    await page.locator('#confirm-ok').click();
+  }
+  await expect(page.locator('#ocr-workspace')).toBeVisible();
+  await expect(page.locator('#ocr-pdf-page-label')).toHaveText('Page 1 / 3');
+
+  // 1. Current page scope
+  await page.locator('#ocr-pdf-scope').selectOption('current');
+  await page.locator('#ocr-pdf-mode').selectOption('native');
+  await page.locator('#ocr-run-btn').click();
+  await expect(page.locator('#ocr-text-editor')).toHaveValue(/PDF_TRANSFER_P1/, {
+    timeout: 20_000,
+  });
+
+  // 2. Selected pages scope (pages 1 and 3 -> 2/2 done)
+  await page.locator('#ocr-pdf-scope').selectOption('selected');
+  await page.locator('#ocr-run-btn').click();
+  await expect(page.locator('#ocr-pdf-queue-summary')).toContainText('2/2 done', {
+    timeout: 20_000,
+  });
+
+  // 3. All pages scope (pages 1-3 -> 3/3 done)
+  await page.locator('#ocr-pdf-scope').selectOption('all');
+  await page.locator('#ocr-run-btn').click();
+  await expect(page.locator('#ocr-pdf-queue-summary')).toContainText('3/3 done', {
+    timeout: 20_000,
+  });
+
+  expect(pageErrors).toEqual([]);
 });

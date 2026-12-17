@@ -3,6 +3,7 @@ import test from 'node:test';
 import zlib from 'node:zlib';
 import { PDFDocument, PDFName, PDFRawStream, StandardFonts, degrees, rgb } from 'pdf-lib';
 import * as pdfjsLegacy from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { PdfWorkspaceSession } from '../src/pdf/workspace-session.js';
 import {
   OCR_LIMITS,
   PdfOcrQueue,
@@ -461,4 +462,26 @@ test('generateSearchablePdf embeds invisible text on OCR pages without duplicati
   const zipExp = exportPdfOcrZip({ pageResults, fileName: 'report.pdf' });
   assert.equal(zipExp.ok, true);
   assert.equal(zipExp.fileName, 'report-ocr.zip');
+});
+
+test('PdfWorkspaceSession.getOcrSourceSummary returns selectedPageNumbers without ReferenceError/TypeError', async () => {
+  const bytes = await createSamplePdfBytes();
+  const session = new PdfWorkspaceSession();
+  await session.open(bytes, { fileName: 'multi.pdf', fileSize: bytes.length });
+  try {
+    const pages = session.getPages();
+    assert.equal(pages.length, 4);
+    session.toggleSelect(pages[1].id);
+    session.toggleSelect(pages[3].id);
+    session.setPage(2);
+
+    const summary = session.getOcrSourceSummary();
+    assert.equal(summary.loaded, true);
+    assert.equal(summary.currentPage, 2);
+    assert.deepEqual(summary.selectedPageNumbers, [2, 4]);
+    assert.equal(typeof summary.hasEdits, 'boolean');
+    assert.equal(Array.isArray(summary.editReasons), true);
+  } finally {
+    await session.close();
+  }
 });
