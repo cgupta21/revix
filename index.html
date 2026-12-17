@@ -157,7 +157,7 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="status-dot"> </span>
-            LOCAL PROCESSING / DESIGN PREVIEW
+            PRIVATE BY DESIGN / LOCAL PROCESSING
           </div>
           <h1>
             Reshape your files.
@@ -177,12 +177,12 @@
           </div>
           <div class="privacy">
             <span> ◆ </span>
-            Files stay on your device in this preview.
+            Your files are processed on your device. Optional OCR languages download on
+            demand.
           </div>
         </div>
         <div class="machine-card">
           <div class="machine-top">
-            <span> RX / SYSTEM 03 </span>
             <span> PRECISION LASER </span>
           </div>
           <div aria-hidden="true" class="laser-stage" id="laser"></div>
@@ -214,30 +214,42 @@
           <p>Edit, organize, annotate, sign and export files locally in your browser.</p>
         </div>
         <div class="tool-grid">
-          <article class="tool">
+          <button class="tool tool-action" id="tool-card-pdf" type="button">
             <span class="tool-icon" data-icon="file"> </span>
-            <h3>PDF</h3>
-            <p>Organize, edit, annotate, crop, watermark, sign and fill PDFs locally.</p>
+            <h3>PDF Editor</h3>
+            <p>
+              Organize, edit, annotate, crop, resize, watermark, sign and fill PDFs
+              locally.
+            </p>
             <span class="tool-tag"> Available </span>
-          </article>
-          <article class="tool">
+          </button>
+          <button class="tool tool-action" id="tool-card-image" type="button">
             <span class="tool-icon" data-icon="image"> </span>
-            <h3>Images</h3>
-            <p>Preview, rotate and export images.</p>
+            <h3>Image Editor</h3>
+            <p>
+              Crop, resize, adjust, filter, draw, manage layers and export PNG, JPEG or
+              WebP locally.
+            </p>
             <span class="tool-tag"> Available </span>
-          </article>
-          <article class="tool">
+          </button>
+          <button class="tool tool-action" id="tool-card-doc" type="button">
             <span class="tool-icon" data-icon="text"> </span>
-            <h3>Text</h3>
-            <p>Edit plain text and Markdown source.</p>
+            <h3>Document Editor</h3>
+            <p>
+              Rich word-processor editing with tables, images, links, page layout, DOCX
+              and Unicode PDF export.
+            </p>
             <span class="tool-tag"> Available </span>
-          </article>
-          <article class="tool">
+          </button>
+          <button class="tool tool-action" id="tool-card-ocr" type="button">
             <span class="tool-icon" data-icon="scan"> </span>
-            <h3>OCR</h3>
-            <p>Extract text from scanned files.</p>
-            <span class="tool-tag muted"> Planned </span>
-          </article>
+            <h3>OCR &amp; Text Extraction</h3>
+            <p>
+              Recognize text in images and scanned PDFs locally with preprocessing and
+              searchable PDF export.
+            </p>
+            <span class="tool-tag"> Available </span>
+          </button>
         </div>
       </section>
       <section class="shell workspace-section" id="workspace">
@@ -279,6 +291,9 @@
                 <span data-icon="rotate"> </span>
                 Rotate image
               </button>
+              <p class="sidebar-hint" id="pdf-sidebar-hint">
+                Open a PDF to use these tools
+              </p>
               <div class="sidebar-label">PDF · VIEW &amp; PAGE</div>
               <button class="side-tool" disabled="" id="pdf-rotate-preview">
                 <span data-icon="rotate"> </span>
@@ -4633,8 +4648,8 @@
       </section>
     </main>
     <footer class="shell footer">
-      <span> REVIX / UI FOUNDATION </span>
-      <span> Private by design · No account required </span>
+      <span> REVIX / FILE EDITING SYSTEM </span>
+      <span> Private by design · Local processing · No account required </span>
     </footer>
   </body>
 </html>

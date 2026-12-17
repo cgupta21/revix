@@ -2,7 +2,7 @@
 
 REVIX is a privacy-first browser workspace for PDF, image, rich document and local OCR tools.
 
-- **Current Release:** `v0.8.6` (`16/16` roadmap milestones complete)
+- **Current Release:** `v0.8.7` (`16/16` roadmap milestones complete)
 - **Live Website:** https://revix-app.pages.dev/
 - **Repository:** https://github.com/cgupta21/revix
 

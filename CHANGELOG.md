@@ -4,6 +4,16 @@ All notable releases for **REVIX** (`https://revix-app.pages.dev/`) are document
 
 ---
 
+## v0.8.7 — UI Readability and Accessibility Improvements
+
+- **Theme-Aware Disabled Controls (`src/styles.css`):** Replaced `button:disabled { opacity: 0.42; }` with explicit dark/light disabled foreground, background, and border tokens (`--disabled-text`, `--disabled-bg`, `--disabled-border`) at `opacity: 1` (`5.38:1` dark / `5.89:1` light measured contrast) with `:not(:disabled):hover` guards.
+- **PDF Sidebar Hint (`index.html`, `src/app.js`, `src/styles.css`):** Added `#pdf-sidebar-hint` (`"Open a PDF to use these tools"`) when no PDF is loaded and hid it automatically in `syncWorkspaceChrome()` once a PDF opens.
+- **Typography, Control Sizing & Mobile Header (`index.html`, `src/styles.css`):** Increased `.toolbar-btn` and `.toolbar-icon-btn` to `13px` and `min-height: 36px` (`40px` on mobile), `.side-tool` to `13px`, and `.sidebar-label`, `.sidebar-hint`, `.sidebar-note`, `.inspector dt`, `.toolbar-mode-badge`, `.zoom-controls output`, `.compact-btn`, `.machine-bottom .subtle`, and `.brand small` to `>= 12px`; removed `RX / SYSTEM 03` from `.machine-top`; and wrapped `.brand small` on narrow viewports so `320px` headers never collide.
+- **Interactive Toolkit Cards, Production Copy & Workspace Chrome (`index.html`, `src/app.js`, `src/styles.css`):** Updated landing copy, made all four toolkit cards (`#tool-card-pdf`, `#tool-card-image`, `#tool-card-doc`, `#tool-card-ocr`) interactive with `Available` tags, improved light-theme navigation contrast (`6.83:1`), and hid unused workspace chrome in OCR mode.
+- **UI & Accessibility E2E Regression (`tests/e2e/ui-polish.spec.mjs`):** Added cross-browser verification for typography scale, disabled contrast, light/dark nav contrast, PDF sidebar hint toggling, interactive toolkit cards, and zero horizontal overflow across `320px`–`1440px`.
+
+---
+
 ## v0.8.6 — OCR Hotfix Release Synchronization
 
 - Synchronized the `getOcrSourceSummary()` selected-pages hotfix (`this.getPages().filter((p) => this.#selectedIds.has(p.id)).map((p) => p.pageNumber)` replacing the undefined `this.getSelectedPages()` call in `src/pdf/workspace-session.js`) into a clean tagged release without altering the `v0.8.5` tag.

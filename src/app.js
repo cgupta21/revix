@@ -660,6 +660,8 @@ function syncWorkspaceChrome() {
                       : 'PDF VIEWER';
 
   $('#rotate').disabled = !imageReady;
+  const pdfHint = $('#pdf-sidebar-hint');
+  if (pdfHint) pdfHint.hidden = pdfReady;
   $('#pdf-rotate-preview').disabled = !pdfReady || isOrganizer;
   $('#pdf-rotate-page').disabled = !pdfReady || isOrganizer;
   $('#pdf-organize-toggle').disabled = !pdfReady;
@@ -687,7 +689,7 @@ function syncWorkspaceChrome() {
   const wsBody = $('.workspace-body');
   if (wsBody) wsBody.dataset.workspaceMode = current.kind;
   const topToolbar = $('.editor > .toolbar');
-  if (topToolbar) topToolbar.hidden = docReady;
+  if (topToolbar) topToolbar.hidden = docReady || ocrReady;
 
   $('#document-toolbar').hidden = !docReady;
   $('#document-canvas-wrap').hidden = !docReady;
@@ -747,7 +749,9 @@ function syncWorkspaceChrome() {
       $('#zoom-out').disabled = false;
       $('#file-info').textContent = isText
         ? 'Editable text · Local session'
-        : 'Local image editor';
+        : isOcr
+          ? 'Local OCR & text extraction'
+          : 'Local image editor';
     }
   }
 }
@@ -1358,9 +1362,17 @@ async function exportFile() {
 }
 
 const input = $('#file-input');
-for (const id of ['#open-file', '#browse']) {
-  $(id).addEventListener('click', () => input.click());
+for (const id of ['#open-file', '#browse', '#tool-card-pdf', '#tool-card-image']) {
+  $(id)?.addEventListener('click', () => input.click());
 }
+$('#tool-card-doc')?.addEventListener('click', () => {
+  $('#workspace')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  $('#doc-new')?.click();
+});
+$('#tool-card-ocr')?.addEventListener('click', () => {
+  $('#workspace')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  $('#ocr-open-tool')?.click();
+});
 input.addEventListener('change', () => {
   openFile(input.files[0]);
   input.value = '';
