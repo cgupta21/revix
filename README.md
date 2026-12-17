@@ -23,6 +23,7 @@ npm run preview
 ## Verification commands
 
 - `npm test` — Run the Node.js unit tests after building the production bundle.
+- `npm run check:static` — Run AST-based undeclared-identifier verification across `src/**/*.js`.
 - `npm run test:e2e` — Run Chromium, Firefox and WebKit against the built production bundle. Install the matching Playwright browsers with `npx playwright install`.
 - `npm run format:check` — Verify Prettier code formatting.
 - `npm run build` — Build static production bundle in `dist/`.
@@ -73,7 +74,7 @@ When an update is waiting, export any work you want to keep, close every REVIX t
 
 ## Deployment
 
-The static Pages build uses `npm run build` and publishes `dist`. See the [deployment procedure](docs/DEPLOYMENT.md), [release notes](docs/RELEASE-NOTES-0.8.0.md), [development roadmap](docs/DEVELOPMENT-ROADMAP.md), and [release acceptance report](docs/RELEASE-ACCEPTANCE-0.8.0.md).
+The static Pages build uses `npm run build` and publishes `dist`. See the [deployment procedure](docs/DEPLOYMENT.md), [v0.8.6 release notes](docs/RELEASE-NOTES-0.8.6.md), [v0.8.0 release notes](docs/RELEASE-NOTES-0.8.0.md), [development roadmap](docs/DEVELOPMENT-ROADMAP.md), and [release acceptance report](docs/RELEASE-ACCEPTANCE-0.8.0.md).
 
 Infrastructure is migrated to REVIX: local folder `C:\CG_PROJECT\REVIX`, GitHub repository `https://github.com/cgupta21/revix`, Cloudflare Pages project `revix-app`, and website `https://revix-app.pages.dev/`.
 
@@ -120,6 +121,15 @@ Infrastructure is migrated to REVIX: local folder `C:\CG_PROJECT\REVIX`, GitHub 
 The offline panel prepares editors, English OCR or both, and lists which resources are ready. Available storage and eviction depend on the browser. The service worker serves assets for the active release and verifies new cache entries by content. A completed cache write remains usable when another preparation is cancelled.
 
 The historical Phase 08 reports document the original implementation and acceptance results. Phase 09 replaced the cross-tab timeout, forced activation and old-cache deletion with the browser's waiting lifecycle. [Phase 08A report](docs/PHASE-08A-REPORT.md) · [Phase 08B report](docs/PHASE-08B-REPORT.md) · [Phase 08C report](docs/PHASE-08C-REPORT.md)
+
+## Maintenance & Refinement Releases (v0.8.1–v0.8.6)
+
+- **v0.8.1 ([release notes](docs/RELEASE-NOTES-0.8.1.md))**: Header and More Tools dropdown refinement.
+- **v0.8.2 ([release notes](docs/RELEASE-NOTES-0.8.2.md))**: Two-row PDF workspace toolbar and sidebar icon refinement.
+- **v0.8.3 ([release notes](docs/RELEASE-NOTES-0.8.3.md))**: Document outline `blocks` and OCR `dispData` ReferenceError fixes plus `check:static` verification.
+- **v0.8.4 ([release notes](docs/RELEASE-NOTES-0.8.4.md))**: Side-by-side document workspace redesign, 5-tab ribbon, unclipped margins, and modal export dialog.
+- **v0.8.5 ([release notes](docs/RELEASE-NOTES-0.8.5.md))**: PDF thumbnail preservation across editing modes, loading placeholders, and OCR session re-entry fix.
+- **v0.8.6 ([release notes](docs/RELEASE-NOTES-0.8.6.md))**: `getOcrSourceSummary()` selected-pages hotfix synchronization and PDF-to-OCR transfer scope coverage.
 
 ## Licensing
 

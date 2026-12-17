@@ -3,11 +3,16 @@ dist/
 test-results/
 playwright-report/
 playwright/.cache/
+.playwright/
+blob-report/
 .vite/
 coverage/
+.eslintcache
+*.tsbuildinfo
 .DS_Store
 Thumbs.db
 *.log
+npm-debug.log*
 debug.log
 .env
 .env.*
