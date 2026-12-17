@@ -834,9 +834,38 @@ h2 {
   display: block;
   max-width: 100%;
   height: auto;
-  background: #fff;
+  background: var(--surface-2);
   border-radius: 2px;
   box-shadow: 0 2px 6px var(--shadow);
+}
+.pdf-thumb[data-thumb-state='rendered'] canvas {
+  background: #fff;
+}
+.pdf-thumb[data-thumb-state='loading'] canvas {
+  width: 92px;
+  height: 118px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface) 50%,
+    var(--surface-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: pdf-thumb-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes pdf-thumb-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdf-thumb[data-thumb-state='loading'] canvas {
+    animation: none;
+    background: var(--surface-2);
+  }
 }
 .pdf-toolbar-group {
   display: flex;

@@ -163,7 +163,7 @@ async function ensureOcrEngine() {
   }
   const [{ OcrSession }, { OcrWorkspaceUI, decodeImageBytesInBrowser }] =
     await ocrEnginePromise;
-  if (!ocrSession) {
+  if (!ocrSession || ocrSession.closed) {
     ocrSession = new OcrSession({ decodeImage: decodeImageBytesInBrowser });
   }
   if (!ocrUI) {
@@ -202,7 +202,9 @@ function closeOcrMode() {
     ocrUI.unmount();
   }
   if (ocrSession) {
-    ocrSession.close().catch(() => {});
+    const closing = ocrSession;
+    ocrSession = null;
+    closing.close().catch(() => {});
   }
 }
 
@@ -306,7 +308,17 @@ function revokeObjectUrl() {
   }
 }
 
+let thumbObserver = null;
+
+function disconnectThumbObserver() {
+  if (thumbObserver) {
+    thumbObserver.disconnect();
+    thumbObserver = null;
+  }
+}
+
 function clearPdfCanvas() {
+  disconnectThumbObserver();
   if (pdfCanvas) {
     pdfCanvas.width = 0;
     pdfCanvas.height = 0;
@@ -379,6 +391,7 @@ function updatePdfControls() {
     const pageNum = Number(button.dataset.page);
     if (pageNum === summary.currentPage) {
       button.setAttribute('aria-current', 'page');
+      button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     } else {
       button.removeAttribute('aria-current');
     }
@@ -533,9 +546,27 @@ function buildPdfStage({ loadingText = '', errorText = '' } = {}) {
 }
 
 function buildViewerThumbnails() {
+  disconnectThumbObserver();
   pdfSession.clearThumbnailCanvases();
   thumbnailsEl.replaceChildren();
   const pages = pdfSession.getPages();
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    thumbObserver = new IntersectionObserver(
+      (entries) => {
+        const visibleIds = [];
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target?.dataset?.pageId) {
+            visibleIds.push(entry.target.dataset.pageId);
+          }
+        }
+        if (visibleIds.length > 0 && pdfSession?.isLoaded) {
+          pdfSession.prioritizeThumbnails(visibleIds);
+        }
+      },
+      { root: thumbnailsEl, rootMargin: '180px 0px', threshold: 0.01 },
+    );
+  }
 
   for (const descriptor of pages) {
     const button = document.createElement('button');
@@ -543,6 +574,8 @@ function buildViewerThumbnails() {
     button.className = 'pdf-thumb';
     button.dataset.page = String(descriptor.pageNumber);
     button.dataset.pageId = descriptor.id;
+    button.dataset.thumbState = 'loading';
+    button.setAttribute('aria-busy', 'true');
     button.setAttribute('aria-label', `Go to page ${descriptor.pageNumber}`);
 
     const thumbCanvas = document.createElement('canvas');
@@ -561,6 +594,21 @@ function buildViewerThumbnails() {
 
     thumbnailsEl.append(button);
     pdfSession.registerThumbnailCanvas(descriptor.id, thumbCanvas);
+    thumbObserver?.observe(button);
+  }
+}
+
+function ensureThumbnailsReadyForViewer(wasOrganizer) {
+  const needsRebuild =
+    wasOrganizer || thumbnailsEl.childElementCount !== pdfSession.pageCount;
+  if (needsRebuild) {
+    buildViewerThumbnails();
+  }
+  const hasPending = Boolean(
+    thumbnailsEl.querySelector('.pdf-thumb[data-thumb-state="loading"]'),
+  );
+  if (needsRebuild || hasPending) {
+    pdfSession.renderAllThumbnails(pdfSession.generation).catch(() => {});
   }
 }
 
@@ -985,6 +1033,7 @@ async function switchToOrganizer() {
 }
 
 function drawTextOrImage() {
+  disconnectThumbObserver();
   content.replaceChildren();
   clearPdfCanvas();
   thumbnailsEl.replaceChildren();
@@ -1626,144 +1675,92 @@ document.addEventListener('keydown', async (event) => {
   }
 });
 
-async function toggleEditMode() {
+async function togglePdfToolMode({
+  isActive,
+  setMode,
+  activeStatus,
+  refreshUi,
+  resetPending,
+}) {
   if (current.kind !== 'pdf' || !pdfSession.isLoaded || isOpeningPdf) {
     return;
   }
   const sessionGen = pdfSession.generation;
   const statusToken = statusGeneration;
-  const next = !pdfSession.editMode;
-  pdfSession.setEditMode(next);
+  const wasOrganizer = pdfSession.viewMode === 'organizer';
+  const next = !isActive();
+  setMode(next);
   syncWorkspaceChrome();
   if (next) {
-    buildViewerThumbnails();
+    ensureThumbnailsReadyForViewer(wasOrganizer);
     await renderPdfPage();
     if (sessionGen !== pdfSession.generation) {
       return;
     }
-    contentEditor.refresh();
+    resetPending?.();
+    refreshUi?.();
     if (statusToken === statusGeneration) {
-      setStatus('Content editing mode');
+      setStatus(activeStatus);
     }
   } else {
-    contentEditor.refresh();
+    resetPending?.();
+    refreshUi?.();
     setStatus(`Page ${pdfSession.currentPage} of ${pdfSession.pageCount}`);
   }
 }
+
+const toggleEditMode = () =>
+  togglePdfToolMode({
+    isActive: () => pdfSession.editMode,
+    setMode: (next) => pdfSession.setEditMode(next),
+    activeStatus: 'Content editing mode',
+    refreshUi: () => contentEditor.refresh(),
+  });
 
 $('#pdf-edit-toggle').addEventListener('click', toggleEditMode);
 $('#pdf-mode-edit').addEventListener('click', toggleEditMode);
 
-async function toggleAnnotateMode() {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded || isOpeningPdf) {
-    return;
-  }
-  const sessionGen = pdfSession.generation;
-  const statusToken = statusGeneration;
-  const next = !pdfSession.annotateMode;
-  pdfSession.setAnnotateMode(next);
-  syncWorkspaceChrome();
-  if (next) {
-    buildViewerThumbnails();
-    await renderPdfPage();
-    if (sessionGen !== pdfSession.generation) {
-      return;
-    }
-    annotationUi.refresh();
-    if (statusToken === statusGeneration) {
-      setStatus('Annotation mode');
-    }
-  } else {
-    annotationUi.refresh();
-    setStatus(`Page ${pdfSession.currentPage} of ${pdfSession.pageCount}`);
-  }
-}
+const toggleAnnotateMode = () =>
+  togglePdfToolMode({
+    isActive: () => pdfSession.annotateMode,
+    setMode: (next) => pdfSession.setAnnotateMode(next),
+    activeStatus: 'Annotation mode',
+    refreshUi: () => annotationUi.refresh(),
+  });
 
 $('#pdf-annotate-toggle').addEventListener('click', toggleAnnotateMode);
 $('#pdf-mode-annotate').addEventListener('click', toggleAnnotateMode);
 
-async function toggleGeometryMode() {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded || isOpeningPdf) {
-    return;
-  }
-  const sessionGen = pdfSession.generation;
-  const statusToken = statusGeneration;
-  const next = !pdfSession.geometryMode;
-  pdfSession.setGeometryMode(next);
-  syncWorkspaceChrome();
-  if (next) {
-    buildViewerThumbnails();
-    await renderPdfPage();
-    if (sessionGen !== pdfSession.generation) {
-      return;
-    }
-    geometryUi.resetPending();
-    geometryUi.refresh();
-    if (statusToken === statusGeneration) {
-      setStatus('Crop & Resize mode');
-    }
-  } else {
-    geometryUi.resetPending();
-    geometryUi.refresh();
-    setStatus(`Page ${pdfSession.currentPage} of ${pdfSession.pageCount}`);
-  }
-}
+const toggleGeometryMode = () =>
+  togglePdfToolMode({
+    isActive: () => pdfSession.geometryMode,
+    setMode: (next) => pdfSession.setGeometryMode(next),
+    activeStatus: 'Crop & Resize mode',
+    resetPending: () => geometryUi.resetPending(),
+    refreshUi: () => geometryUi.refresh(),
+  });
 
 $('#pdf-crop-toggle').addEventListener('click', toggleGeometryMode);
 $('#pdf-mode-crop').addEventListener('click', toggleGeometryMode);
 
-async function toggleCustomizeMode() {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded || isOpeningPdf) {
-    return;
-  }
-  const sessionGen = pdfSession.generation;
-  const statusToken = statusGeneration;
-  const next = !pdfSession.customizeMode;
-  pdfSession.setCustomizeMode(next);
-  syncWorkspaceChrome();
-  if (next) {
-    buildViewerThumbnails();
-    await renderPdfPage();
-    if (sessionGen !== pdfSession.generation) {
-      return;
-    }
-    customizeUi.refresh();
-    if (statusToken === statusGeneration) {
-      setStatus('Customize mode');
-    }
-  } else {
-    customizeUi.refresh();
-    setStatus(`Page ${pdfSession.currentPage} of ${pdfSession.pageCount}`);
-  }
-}
+const toggleCustomizeMode = () =>
+  togglePdfToolMode({
+    isActive: () => pdfSession.customizeMode,
+    setMode: (next) => pdfSession.setCustomizeMode(next),
+    activeStatus: 'Customize mode',
+    refreshUi: () => customizeUi.refresh(),
+  });
 
 $('#pdf-customize-toggle').addEventListener('click', toggleCustomizeMode);
 $('#pdf-mode-customize').addEventListener('click', toggleCustomizeMode);
 
-async function toggleSignMode() {
-  if (current.kind !== 'pdf' || !pdfSession.isLoaded || isOpeningPdf) {
-    return;
-  }
-  const sessionGen = pdfSession.generation;
-  const statusToken = statusGeneration;
-  const next = !pdfSession.signMode;
-  pdfSession.setSignMode(next);
-  syncWorkspaceChrome();
-  if (next) {
-    buildViewerThumbnails();
-    await renderPdfPage();
-    if (sessionGen !== pdfSession.generation) {
-      return;
-    }
-    signFillUi.refresh();
-    if (statusToken === statusGeneration) {
-      setStatus('Sign & Fill mode');
-    }
-  } else {
-    signFillUi.refresh();
-    setStatus(`Page ${pdfSession.currentPage} of ${pdfSession.pageCount}`);
-  }
-}
+const toggleSignMode = () =>
+  togglePdfToolMode({
+    isActive: () => pdfSession.signMode,
+    setMode: (next) => pdfSession.setSignMode(next),
+    activeStatus: 'Sign & Fill mode',
+    refreshUi: () => signFillUi.refresh(),
+  });
 
 $('#pdf-sign-toggle').addEventListener('click', toggleSignMode);
 $('#pdf-mode-sign').addEventListener('click', toggleSignMode);

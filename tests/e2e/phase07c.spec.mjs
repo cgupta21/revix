@@ -196,3 +196,43 @@ test('Phase 07C: Mobile viewport and theme compatibility for OCR workspace', asy
   );
   expect(noOverflow).toBe(true);
 });
+
+test('Phase 07C: Reopening OCR after transferring to document editor creates a fresh active session', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('#ocr-open-tool').click();
+  await expect(page.locator('#ocr-workspace')).toBeVisible();
+
+  const img1 = await createSamplePngBuffer(page, 'FIRST OCR PASS');
+  await page.locator('#ocr-image-input').setInputFiles({
+    name: 'first.png',
+    mimeType: 'image/png',
+    buffer: img1,
+  });
+  await page.locator('#ocr-run-btn').click();
+  await expect(page.locator('#ocr-text-editor')).toHaveValue(/FIRST/i, {
+    timeout: 30_000,
+  });
+
+  await page.locator('#ocr-send-to-doc').click();
+  await expect(page.locator('#editor-viewer-body')).toHaveAttribute(
+    'data-document-ready',
+    'true',
+  );
+
+  // Reopen OCR workspace after closing it via document transfer
+  await page.locator('#ocr-open-tool').click();
+  await expect(page.locator('#ocr-workspace')).toBeVisible();
+
+  const img2 = await createSamplePngBuffer(page, 'SECOND OCR PASS');
+  await page.locator('#ocr-image-input').setInputFiles({
+    name: 'second.png',
+    mimeType: 'image/png',
+    buffer: img2,
+  });
+  await page.locator('#ocr-run-btn').click();
+  await expect(page.locator('#ocr-text-editor')).toHaveValue(/SECOND/i, {
+    timeout: 30_000,
+  });
+});

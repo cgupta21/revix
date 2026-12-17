@@ -31,6 +31,8 @@ export class PdfWorkspaceSession {
   #history;
   #generation = 0;
   #thumbBatchId = 0;
+  #priorityThumbIds = new Set();
+  #renderedThumbIds = new Set();
   #currentPage = 1;
   #zoomPercent = 100;
   #fitMode = 'page';
@@ -1688,6 +1690,9 @@ export class PdfWorkspaceSession {
 
   clearThumbnailCanvases() {
     this.#thumbBatchId++;
+    this.#priorityThumbIds.clear();
+    this.#renderedThumbIds.clear();
+    this.#engine?.cancelAllThumbnailRenders?.();
     for (const canvas of this.#thumbnailCanvases.values()) {
       canvas.width = 0;
       canvas.height = 0;
@@ -1695,16 +1700,47 @@ export class PdfWorkspaceSession {
     this.#thumbnailCanvases.clear();
   }
 
+  prioritizeThumbnails(pageIds) {
+    for (const id of pageIds) {
+      if (this.#thumbnailCanvases.has(id) && !this.#renderedThumbIds.has(id)) {
+        this.#priorityThumbIds.add(id);
+      }
+    }
+  }
+
   async renderThumbnail(descriptor, { maxWidth = PDF_LIMITS.thumbnailMaxWidth } = {}) {
     const canvas = this.#thumbnailCanvases.get(descriptor.id);
     if (!this.isLoaded || !canvas) {
       return null;
     }
+    const thumbBtn = canvas.closest?.('.pdf-thumb') || null;
     const renderDescriptor = await this.#resolveRenderDescriptor(descriptor);
-    return this.#engine.renderDescriptorThumbnail(renderDescriptor, canvas, {
-      maxWidth,
-      previewRotation: this.#viewMode === 'viewer' ? this.#previewRotation : 0,
-    });
+    try {
+      const result = await this.#engine.renderDescriptorThumbnail(
+        renderDescriptor,
+        canvas,
+        {
+          maxWidth,
+          previewRotation: this.#viewMode === 'viewer' ? this.#previewRotation : 0,
+        },
+      );
+      if (result && !result.cancelled) {
+        this.#renderedThumbIds.add(descriptor.id);
+        this.#priorityThumbIds.delete(descriptor.id);
+        if (thumbBtn) {
+          thumbBtn.dataset.thumbState = 'rendered';
+          thumbBtn.removeAttribute('aria-busy');
+        }
+      }
+      return result;
+    } catch (error) {
+      this.#priorityThumbIds.delete(descriptor.id);
+      if (thumbBtn) {
+        thumbBtn.dataset.thumbState = 'error';
+        thumbBtn.removeAttribute('aria-busy');
+      }
+      throw error;
+    }
   }
 
   async renderAllThumbnails(tokenSnapshot, options = {}) {
@@ -1713,6 +1749,7 @@ export class PdfWorkspaceSession {
     }
     const batchId = ++this.#thumbBatchId;
     const pages = this.#processor.getPages();
+    const byId = new Map(pages.map((d) => [d.id, d]));
     const center = Math.max(0, Math.min(pages.length - 1, this.#currentPage - 1));
     const ordered = [];
     for (let offset = 0; offset < pages.length; offset++) {
@@ -1723,14 +1760,36 @@ export class PdfWorkspaceSession {
         if (center + offset < pages.length) ordered.push(pages[center + offset]);
       }
     }
-    for (const descriptor of ordered) {
+    const remaining = new Set(ordered.map((d) => d.id));
+    while (remaining.size > 0) {
       if (
         batchId !== this.#thumbBatchId ||
         (tokenSnapshot !== undefined && tokenSnapshot !== this.#generation)
       ) {
         return;
       }
-      await this.renderThumbnail(descriptor, options);
+      let nextDescriptor = null;
+      for (const pid of this.#priorityThumbIds) {
+        this.#priorityThumbIds.delete(pid);
+        if (remaining.has(pid)) {
+          nextDescriptor = byId.get(pid) || null;
+          break;
+        }
+      }
+      if (!nextDescriptor) {
+        for (const candidate of ordered) {
+          if (remaining.has(candidate.id)) {
+            nextDescriptor = candidate;
+            break;
+          }
+        }
+      }
+      if (!nextDescriptor) break;
+      remaining.delete(nextDescriptor.id);
+      if (this.#renderedThumbIds.has(nextDescriptor.id) && options.force !== true) {
+        continue;
+      }
+      await this.renderThumbnail(nextDescriptor, options);
     }
   }
 

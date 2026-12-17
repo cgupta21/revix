@@ -114,6 +114,7 @@ test('Phase 07A: preprocessing controls, language search, batch queue, and mobil
 
   await page.locator('#ocr-lang-search').fill('Kannada');
   await expect(page.locator('#ocr-lang-list')).toContainText('Kannada (kan)');
+  await expect(page.locator('#ocr-lang-list')).not.toContainText('English (eng)');
 
   await page.locator('#ocr-pre-gray').check();
   await page.locator('#ocr-pre-invert').check();
